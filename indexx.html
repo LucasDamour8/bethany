@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bethany Investment Group Ltd | Hotel, Guesthouses & Hospitality in Rwanda</title>
+<meta name="description" content="Bethany Investment Group Ltd — a hotel and four guesthouses across Rwanda. Book rooms, order from our menu and track your order online.">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#009639; --green-d:#007A2E; --gold:#D4AF37; --silver:#F4F6F4; --red:#DC2626; --red-d:#B91C1C; --ink:#0f172a;
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:#fff;color:#1e293b}
+  .hero{background:linear-gradient(rgba(6,40,20,.72),rgba(0,0,0,.82)),url('bethe.jpeg');background-size:cover;background-position:center}
+  .page-hero{background:linear-gradient(rgba(6,40,20,.78),rgba(0,0,0,.85)),url('bethe.jpeg');background-size:cover;background-position:center}
+  .img-fallback{background:linear-gradient(135deg,#e7f3ea,#f6efd5)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-weight:800;border-radius:.6rem;padding:.8rem 1.4rem;font-size:.85rem;cursor:pointer;transition:.2s}
+  .btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-d)}
+  .btn-dark{background:var(--ink);color:#fff;border:1px solid rgba(255,255,255,.35)}.btn-dark:hover{background:#000}
+  .btn-gold{background:var(--gold);color:#111}.btn-gold:hover{filter:brightness(.95)}
+  .btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-d)}
+  .btn-line{border:2px solid var(--green);color:var(--green);background:#fff}.btn-line:hover{background:#f1faf4}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:1rem;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:.2s}
+  .card:hover{border-color:var(--gold);box-shadow:0 10px 25px -10px rgba(0,0,0,.15)}
+  .field{width:100%;border:1px solid #d1d5db;border-radius:.6rem;padding:.7rem .9rem;font-size:.9rem;background:#fff}
+  .field:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,150,57,.12)}
+  .label{display:block;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475569;margin-bottom:.35rem}
+  .eyebrow{color:var(--green);font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+  .nav-link{font-size:.9rem;font-weight:600;color:#334155;padding:.4rem .15rem;border-bottom:2px solid transparent;cursor:pointer}
+  .nav-link:hover{color:var(--green)}.nav-link.active{color:var(--green);border-color:var(--green)}
+  .chip{padding:.45rem 1rem;border-radius:999px;font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#475569}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;padding:.8rem 1.2rem;border-radius:.7rem;font-size:.85rem;font-weight:700;z-index:9999;transition:.3s;border-left:4px solid var(--gold)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body class="antialiased min-h-screen">
+<div id="root"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   SITE CONFIGURATION — edit contact details & prices here
+   ============================================================ */
+const SITE = {
+  name: "Bethany Investment Group Ltd",
+  short: "BETHANY",
+  founded: "November 2011",
+  founder: "General Synod of the Presbyterian Church in Rwanda",
+  // TODO: replace the placeholders below with your real details
+  phone: "+250 788 000 000",
+  whatsapp: "250788000000",
+  email: "info@bethanyinvestment.rw",
+  addressLine: "Kiyovu, Nyarugenge District, Kigali, Rwanda",
+  hours: "Reception open 24/7 · Restaurant 06:30 – 22:30",
+  social: { facebook: "#", instagram: "#", twitter: "#" }
+};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB40MsTrGtGnMWSjQ_2eVqaqzoaF6Gr5o",
+  authDomain: "bethany-19d3d.firebaseapp.com",
+  projectId: "bethany-19d3d",
+  storageBucket: "bethany-19d3d.firebasestorage.app",
+  messagingSenderId: "313776681064",
+  appId: "1:313776681064:web:d18b33751fcb0f1e04bdd",
+  measurementId: "G-JGWED48SVY"
+};
+let db = null;
+try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); } catch (e) { console.error("Firebase init failed", e); }
+
+/* ============================================================
+   CONTENT
+   ============================================================ */
+const ROOMS = [
+  { id:"r1", name:"Standard Double", price:45, img:"room.jpg", guests:2, desc:"Comfortable, quiet and clean — ideal for short stays and business travellers.", features:["Double bed","Private bathroom","Free Wi-Fi","Daily housekeeping"] },
+  { id:"r2", name:"Executive King", price:70, img:"hous.jpg", guests:2, desc:"A spacious king room with a work desk and extra comfort for longer stays.", features:["King bed","Work desk","Free Wi-Fi","Breakfast available"] },
+  { id:"r3", name:"Deluxe Suite", price:95, img:"im.jpg", guests:3, desc:"A separate sitting area and premium bedding for families and guests who want more space.", features:["Sitting area","Premium bedding","Free Wi-Fi","Room service"] },
+  { id:"r4", name:"Presidential Suite", price:150, img:"beth.jpeg", guests:4, desc:"Our finest accommodation — generous space, privacy and personal attention.", features:["Master bedroom","Lounge & dining","Free Wi-Fi","Priority service"] }
+];
+
+const CATS = [
+  { id:"all", label:"All", icon:"🍽️" },
+  { id:"breakfast", label:"Breakfast", icon:"🥞" },
+  { id:"food", label:"Mains", icon:"🍔" },
+  { id:"drinks", label:"Drinks", icon:"🍹" },
+  { id:"desserts", label:"Desserts", icon:"🧁" }
+];
+
+const MENU_ITEMS = [
+  { id:"p1",  name:"Chocolate Lava Cake",       price:6.00,  image:"cake.jpg",     category:"desserts",  desc:"Warm chocolate cake with a molten centre." },
+  { id:"p2",  name:"Gourmet Beef Burger",       price:12.00, image:"food.jpg",     category:"food",      desc:"Grilled beef patty, cheese, fresh vegetables and fries." },
+  { id:"p3",  name:"Belgian Waffles",           price:5.00,  image:"waf.jpg",      category:"desserts",  desc:"Crisp waffles with syrup and seasonal fruit." },
+  { id:"p4",  name:"Classic Tiramisu",          price:6.00,  image:"tiramisu.jpg", category:"desserts",  desc:"Coffee-soaked layers with mascarpone cream." },
+  { id:"p5",  name:"Tropical Passion Juice",    price:4.50,  image:"drinks.jpg",   category:"drinks",    desc:"Fresh passion fruit juice, served chilled." },
+  { id:"p6",  name:"Iced Caramel Macchiato",    price:5.50,  image:"drinks.jpg",   category:"drinks",    desc:"Rwandan coffee, milk and caramel over ice." },
+  { id:"p7",  name:"Wood-Fired Pizza",          price:14.00, image:"food.jpg",     category:"food",      desc:"Stone-baked pizza with mozzarella and your choice of topping." },
+  { id:"p8",  name:"Continental Breakfast",     price:8.00,  image:"waf.jpg",      category:"breakfast", desc:"Bread, eggs, fresh fruit, juice and tea or coffee." },
+  { id:"p9",  name:"Rwandan Breakfast Plate",   price:7.00,  image:"food.jpg",     category:"breakfast", desc:"Sweet potato, bananas, eggs and local tea." },
+  { id:"p10", name:"Grilled Tilapia & Chips",   price:13.00, image:"food.jpg",     category:"food",      desc:"Lake-fresh tilapia grilled with herbs, served with chips and salad." },
+  { id:"p11", name:"Brochette Platter",         price:10.00, image:"food.jpg",     category:"food",      desc:"Skewered, grilled meat with plantain and kachumbari." },
+  { id:"p12", name:"Rwandan Tea & Coffee",      price:2.50,  image:"drinks.jpg",   category:"drinks",    desc:"Hot tea or locally grown coffee." },
+  { id:"p13", name:"Fresh Fruit Platter",       price:5.00,  image:"macaron.jpg",  category:"desserts",  desc:"Seasonal fruits, hand-cut daily." },
+  { id:"p14", name:"French Macarons (6 pcs)",   price:7.50,  image:"macaron.jpg",  category:"desserts",  desc:"Assorted flavours — a perfect gift or tea-time treat." }
+];
+
+const BRANCHES = [
+  { name:"Bethany Branch", district:"Karongi District", province:"Western Province", note:"Our lake-region branch." },
+  { name:"Kiyovu Branch", district:"Nyarugenge District", province:"Kigali City", note:"Head office location in the heart of Kigali." },
+  { name:"Isano Branch", district:"Kicukiro District", province:"Kigali City", note:"Serving Kicukiro and the eastern side of Kigali." },
+  { name:"Gisenyi Branch", district:"Rubavu District", province:"Western Province", note:"On the shores of Lake Kivu." },
+  { name:"Amizero Branch", district:"Nyagatare District", province:"Eastern Province", note:"Our Eastern Province branch." }
+];
+
+const GOVERNANCE = [
+  { icon:"🏛️", title:"General Assembly", text:"Brings together all shareholders once a year. It appoints company bodies, reviews the Board and auditors' reports, decides on the balance sheet and profit distribution, and grants discharge." },
+  { icon:"🧭", title:"Board of Directors", text:"Takes decisions on the administrative and financial management of the company and approves investment proposals put forward by the technical bodies." },
+  { icon:"🗂️", title:"General Management", text:"Runs the company day to day, monitors activities, proposes new investment projects and carries out the decisions of the Board and the General Assembly." },
+  { icon:"📊", title:"General Accounting", text:"Centralises accounting data from all branches, consolidates monthly financial reports and handles monthly tax declarations." },
+  { icon:"👥", title:"Human Resources", text:"Keeps up-to-date records for every employee, prepares monthly payroll and makes declarations to RSSB and RRA." },
+  { icon:"🔍", title:"Internal Audit", text:"Plans periodic audits, evaluates internal controls, identifies risks and follows up on recommendations." }
+];
+
+const TEAM_ROLES = [
+  { role:"General Director", icon:"⭐", points:["Coordinates administrative, financial and technical management","Implements decisions of the Assembly and Board","Develops business plans, budgets and strategy"] },
+  { role:"Head Office Accountant", icon:"💼", points:["Centralises branch financial reports","Issues the monthly cash report","Monitors budget execution and tax declarations"] },
+  { role:"Internal Auditor", icon:"🔍", points:["Plans quarterly, semi-annual and annual audits","Evaluates internal control systems","Verifies expenses against procedures"] },
+  { role:"Human Resources Manager", icon:"🤝", points:["Publishes recruitment notices and contracts","Maintains personnel files","Prepares payroll and staff declarations"] },
+  { role:"Branch Manager", icon:"🏨", points:["Monitors commercial and financial activity","Manages local staff and promotes the branch","Represents the company in the district"] },
+  { role:"Branch Accountant", icon:"🧾", points:["Records all documents in the accounting software","Prepares journals and bank reconciliations","Applies the procedures manual"] },
+  { role:"Service Head", icon:"🍷", points:["Ensures quality of food and beverages","Follows up on guest requests","Trains restaurant staff in customer care"] },
+  { role:"Kitchen Head", icon:"👨‍🍳", points:["Leads the kitchen team","Keeps service fast and consistent","Produces daily food-costing reports"] },
+  { role:"Room Supervisor", icon:"🛏️", points:["Coordinates cleaning and room maintenance","Controls room materials","Reports on the status of items in writing"] },
+  { role:"Receptionist", icon:"🛎️", points:["Welcomes guests and manages reservations","Records guest details at check-in","Collects receipts and deposits them to the cash desk"] },
+  { role:"Stock Manager", icon:"📦", points:["Prepares supply needs assessments","Receives incoming stock","Manages food and cleaning stocks"] },
+  { role:"Cashier & Laundry", icon:"🧺", points:["Cashier keeps the cash book and daily deposits","Laundry keeps linen and towels spotless","Both work closely with accounting & room teams"] }
+];
+
+const VALUES = [
+  { icon:"✨", t:"Quality service", d:"We aim to consistently exceed customer expectations." },
+  { icon:"💎", t:"Added value", d:"We create lasting value for our shareholders and stakeholders." },
+  { icon:"🛡️", t:"Integrity & control", d:"Clear procedures and continuous internal control protect every transaction." },
+  { icon:"🤲", t:"Loyalty & care", d:"Our teams work with loyalty, respect and care for every guest." }
+];
+
+const BLOGS = [
+  { tag:"Menu", title:"New menu: Rwandan flavours meet classic favourites", date:"Dec 2026", text:"Our kitchen team has refreshed the menu with local breakfast plates, grilled tilapia and brochettes next to the guest favourites you already love.", img:"food.jpg" },
+  { tag:"Stay", title:"Five reasons to book directly with Bethany", date:"Nov 2026", text:"Book online, choose your room type and let reception prepare your arrival. Direct bookings go straight to the branch team.", img:"room.jpg" },
+  { tag:"Company", title:"Serving guests across five branches in Rwanda", date:"Oct 2026", text:"From Kigali to Karongi, Rubavu and Nyagatare, our branches share one standard of quality and service.", img:"swim.jpg" }
+];
+
+const FACILITIES = [
+  { icon:"🛏️", t:"Comfortable Rooms", d:"Clean, secure rooms from standard doubles to suites." },
+  { icon:"🍽️", t:"Restaurant & Bar", d:"Breakfast, mains, drinks and desserts prepared daily." },
+  { icon:"🏊", t:"Pool & Leisure", d:"Relax in a calm, welcoming setting." },
+  { icon:"🏢", t:"Meeting Rooms", d:"Spaces for meetings, workshops and church or business events." },
+  { icon:"📶", t:"Free Wi-Fi", d:"Stay connected throughout your visit." },
+  { icon:"🛎️", t:"24/7 Reception", d:"Friendly help for check-in, requests and reservations." }
+];
+
+/* ============================================================
+   LANGUAGE (EN / KIN) — Kinyarwanda strings should be reviewed by a native speaker
+   ============================================================ */
+const I18N = {
+  en: { home:"Home", about:"About Company", rooms:"Rooms", menu:"Menu", branches:"Branches", team:"Team", blogs:"Blogs", contact:"Contact Us", login:"Login", track:"Track Order",
+        badge:"HOTEL · GUESTHOUSES · RESTAURANT", h1a:"Welcome to Bethany,", h1b:"Rest. Dine. Belong.",
+        sub:"A hotel and four guesthouses across Rwanda, founded in 2011 by the General Synod of the Presbyterian Church in Rwanda — committed to quality service and added value for every guest.",
+        book:"Book a Room", order:"Order from Menu" },
+  kin:{ home:"Ahabanza", about:"Abo Turi Bo", rooms:"Ibyumba", menu:"Ibiryo", branches:"Amashami", team:"Itsinda", blogs:"Amakuru", contact:"Twandikire", login:"Injira", track:"Kurikirana Itegeko",
+        badge:"HOTELI · AMACumbi · RESTORA", h1a:"Ikaze muri Bethany,", h1b:"Ruhuka. Fungura. Wishime.",
+        sub:"Hoteli n'amacumbi ane mu Rwanda hose, yashinzwe mu 2011 na Sinodi Nkuru y'Itorero Presbyterienne mu Rwanda — twiyemeje serivisi nziza n'agaciro ku buri mukiriya.",
+        book:"Fata Icyumba", order:"Tumiza ku Rutonde" }
+};
+I18N.kin.badge = "HOTELI · AMACUMBI · RESTORA";
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n || 0).toFixed(2);
+const imgTag = (src, alt, cls='') => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" class="${cls}" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('img-fallback')">`;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),3200); }
+const refCode = p => p + '-' + Math.floor(10000 + Math.random()*90000);
+
+/* ============================================================
+   APP
+   ============================================================ */
+class BethanySite {
+  constructor(){
+    this.lang = localStorage.getItem('bethany_lang') || 'en';
+    this.route = 'home';
+    this.cart = [];
+    this.menuFilter = 'all';
+    this.mobileNav = false;
+    this.generatedOrderId = '';
+    this.trackId = ''; this.trackResult = null; this.trackUnsub = null;
+    // staff
+    this.staffRole = ''; this.tab = 'mod4';
+    this.orders = []; this.reservations = []; this.messages = [];
+    this.selectedOrder = null; this.billOrderId = null; this.splitCount = 2;
+    this.staffUnsubs = [];
+    this.inventory = [
+      { id:'inv1', name:'Chocolate Cake Base Mix', qty:45, unit:'Boxes', min:15 },
+      { id:'inv2', name:'Artisan Coffee Beans', qty:12, unit:'KG', min:20 },
+      { id:'inv3', name:'Premium Beef Patties', qty:80, unit:'Units', min:30 },
+      { id:'inv4', name:'Fresh Passion Fruit Extract', qty:8, unit:'Liters', min:10 }
+    ];
+    this.hk = [
+      { id:'rm101', number:'101', type:'Deluxe Suite', status:'Clean', staff:'Alice Smith' },
+      { id:'rm102', number:'102', type:'Executive King', status:'Dirty', staff:'Bob Jones' },
+      { id:'rm204', number:'204', type:'Presidential Suite', status:'Out of Order', staff:'Charlie Brown' },
+      { id:'rm305', number:'305', type:'Standard Double', status:'Clean', staff:'Unassigned' }
+    ];
+    this.bind();
+    window.addEventListener('hashchange', () => this.syncRoute(true));
+    this.syncRoute(true);
+  }
+
+  t(k){ return (I18N[this.lang] && I18N[this.lang][k]) || I18N.en[k] || k; }
+
+  syncRoute(scrollTop){
+    let r = (location.hash || '#/home').replace('#/','') || 'home';
+    const valid = ['home','about','rooms','menu','branches','team','blogs','contact','checkout','success','track','staff-login','staff'];
+    if (!valid.includes(r)) r = 'home';
+    if (r === 'staff' && !this.staffRole) r = 'staff-login';
+    this.route = r; this.mobileNav = false;
+    this.render(!scrollTop);
+    if (scrollTop) window.scrollTo(0,0);
+  }
+  go(r){ location.hash = '#/' + r; }
+
+  /* ---------------- cart ---------------- */
+  cartTotal(){ return this.cart.reduce((t,c)=>t+c.product.price*c.quantity,0); }
+  cartCount(){ return this.cart.reduce((t,c)=>t+c.quantity,0); }
+  addToCart(id){
+    const p = MENU_ITEMS.find(i=>i.id===id); if(!p) return;
+    const ex = this.cart.find(i=>i.product.id===id);
+    if (ex) ex.quantity++; else this.cart.push({product:p, quantity:1});
+    toast(p.name + ' added to basket'); this.render(true);
+  }
+  adjustQty(id, d){
+    const it = this.cart.find(i=>i.product.id===id); if(!it) return;
+    it.quantity += d; if (it.quantity<=0) this.cart = this.cart.filter(i=>i.product.id!==id);
+    this.render(true);
+  }
+
+  /* ---------------- firebase: guest ---------------- */
+  async submitOrder(form){
+    if (!db) return toast('Service unavailable. Please call us to order.');
+    if (!this.cart.length) return toast('Your basket is empty.');
+    const name = form.name.value.trim(), phone = form.phone.value.trim(), room = form.room.value.trim() || 'Walk-in / Restaurant';
+    if (!name || !phone) return toast('Please complete your name and phone number.');
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending order…';
+    const id = refCode('BETH');
+    try {
+      await db.collection('orders').add({
+        orderRefId:id, referenceId:id, guestName:name, room, mobile:phone, notes:form.notes.value.trim(),
+        items:this.cart.map(c=>({name:c.product.name, qty:c.quantity})),
+        total:this.cartTotal(), timestamp:firebase.firestore.FieldValue.serverTimestamp(), status:'PENDING EXECUTION'
+      });
+      this.generatedOrderId = id; this.cart = []; this.go('success');
+    } catch(e){ console.error(e); toast('Could not send the order. Please try again.'); btn.disabled=false; btn.textContent='Place Order'; }
+  }
+
+  async submitReservation(form){
+    if (!db) return toast('Service unavailable. Please call us to book.');
+    const d = Object.fromEntries(new FormData(form).entries());
+    if (d.checkin && d.checkout && d.checkout <= d.checkin) return toast('Check-out must be after check-in.');
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+    const id = refCode('RSV');
+    try {
+      await db.collection('reservations').add({ refId:id, guestName:d.name, phone:d.phone, email:d.email||'', roomType:d.roomType, branch:d.branch,
+        checkin:d.checkin, checkout:d.checkout, guests:Number(d.guests||1), notes:d.notes||'', status:'NEW', timestamp:firebase.firestore.FieldValue.serverTimestamp() });
+      form.reset(); toast('Request received! Reference: ' + id + ' — we will contact you shortly.');
+    } catch(e){ console.error(e); toast('Could not send the request. Please try again.'); }
+    btn.disabled=false; btn.textContent='Send Booking Request';
+  }
+
+  async submitContact(form){
+    if (!db) return toast('Service unavailable. Please email or call us.');
+    const d = Object.fromEntries(new FormData(form).entries());
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      await db.collection('messages').add({ name:d.name, email:d.email, phone:d.phone||'', subject:d.subject||'General enquiry', message:d.message, timestamp:firebase.firestore.FieldValue.serverTimestamp(), status:'NEW' });
+      form.reset(); toast('Thank you! Your message has been sent.');
+    } catch(e){ console.error(e); toast('Could not send your message. Please try again.'); }
+    btn.disabled=false; btn.textContent='Send Message';
+  }
+
+  trackSearch(id){
+    id = (id||'').trim(); if(!id) return;
+    if (!db) return toast('Service unavailable.');
+    this.trackId = id; this.trackResult = null;
+    if (this.trackUnsub) this.trackUnsub();
+    this.trackUnsub = db.collection('orders').where('orderRefId','==',id.toUpperCase()).limit(1).onSnapshot(snap=>{
+      if (snap.empty){ this.trackResult = null; this.trackMissing = true; }
+      else { const doc = snap.docs[0], x = doc.data(); this.trackMissing = false;
+        this.trackResult = { id:doc.id, orderRefId:x.orderRefId, guestName:x.guestName||'Guest', items:x.items||[], total:Number(x.total||0), status:x.status||'PENDING EXECUTION' }; }
+      if (this.route==='track') this.render(true);
+    }, err => { console.error(err); toast('Could not look up that order.'); });
+    this.render(true);
+  }
+
+  async setOrderStatus(docId, status){
+    try { await db.collection('orders').doc(docId).update({ status }); toast('Status updated: ' + status); }
+    catch(e){ console.error(e); toast('Could not update the order.'); }
+  }
+
+  /* ---------------- firebase: staff ---------------- */
+  startStaffListeners(){
+    this.stopStaffListeners(); if(!db) return;
+    const watch = (col, key) => this.staffUnsubs.push(
+      db.collection(col).orderBy('timestamp','desc').onSnapshot(snap=>{
+        this[key] = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+        if (key==='orders' && this.selectedOrder) this.selectedOrder = this.orders.find(o=>o.id===this.selectedOrder.id) || null;
+        if (this.route==='staff') this.render(true);
+      }, err => { console.error(col, err); toast('Cannot read "' + col + '" — check Firestore rules for staff.'); })
+    );
+    watch('orders','orders'); watch('reservations','reservations'); watch('messages','messages');
+  }
+  stopStaffListeners(){ this.staffUnsubs.forEach(u=>u()); this.staffUnsubs=[]; }
+  income(){ return this.orders.reduce((a,o)=>a+Number(o.total||0),0); }
+
+  /* ============================================================
+     RENDER
+     ============================================================ */
+  render(keepScroll){
+    const y = window.scrollY;
+    const root = document.getElementById('root');
+    const r = this.route;
+    let body = '';
+    if (r==='staff') { root.innerHTML = this.vStaff(); }
+    else if (r==='staff-login') { root.innerHTML = this.vStaffLogin(); }
+    else {
+      const map = { home:'vHome', about:'vAbout', rooms:'vRooms', menu:'vMenu', branches:'vBranches', team:'vTeam', blogs:'vBlogs', contact:'vContact', checkout:'vCheckout', success:'vSuccess', track:'vTrack' };
+      body = this[map[r]]();
+      root.innerHTML = this.header() + `<main class="fade">${body}</main>` + this.footer() + this.floatingButtons();
+    }
+    if (keepScroll) window.scrollTo(0, y);
+  }
+
+  /* ---------- header / footer ---------- */
+  header(){
+    const links = [['home','home'],['about','about'],['rooms','rooms'],['menu','menu'],['branches','branches'],['team','team'],['blogs','blogs'],['contact','contact']];
+    const act = this.route;
+    return `
+    <div class="bg-[var(--ink)] text-white text-xs hidden md:block">
+      <div class="max-w-7xl mx-auto px-6 py-2 flex justify-between items-center">
+        <span>📍 ${esc(SITE.addressLine)}</span>
+        <span class="flex gap-5"><a href="tel:${esc(SITE.phone.replace(/\s/g,''))}" class="hover:text-[var(--gold)]">📞 ${esc(SITE.phone)}</a><a href="mailto:${esc(SITE.email)}" class="hover:text-[var(--gold)]">✉️ ${esc(SITE.email)}</a></span>
+      </div>
+    </div>
+    <header class="bg-white/95 backdrop-blur sticky top-0 z-50 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+        <a href="#/home" class="flex items-center gap-3 shrink-0">
+          <span class="w-11 h-11 rounded-xl bg-[var(--green)] text-white grid place-items-center font-black text-xl shadow border-b-4 border-[var(--gold)]">B</span>
+          <span class="leading-tight"><span class="block font-black text-slate-900 text-base tracking-wide">BETHANY</span><span class="block text-[10px] font-extrabold tracking-wider text-[var(--green)]">INVESTMENT GROUP LTD</span></span>
+        </a>
+        <nav class="hidden xl:flex items-center gap-6">
+          ${links.map(([id,k])=>`<a href="#/${id}" class="nav-link ${act===id?'active':''}">${this.t(k)}</a>`).join('')}
+          <a href="#/track" class="nav-link ${act==='track'?'active':''}">${this.t('track')}</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex bg-slate-100 border border-slate-200 rounded-lg p-1 text-xs font-extrabold">
+            <button data-act="lang" data-arg="en" class="px-2.5 py-1 rounded-md ${this.lang==='en'?'bg-white shadow text-[var(--green)]':'text-slate-500'}">EN</button>
+            <button data-act="lang" data-arg="kin" class="px-2.5 py-1 rounded-md ${this.lang==='kin'?'bg-white shadow text-[var(--green)]':'text-slate-500'}">KIN</button>
+          </div>
+          <a href="#/staff-login" class="btn btn-green !py-2.5 hidden sm:inline-flex">${this.t('login')}</a>
+          <button data-act="toggleNav" class="xl:hidden w-11 h-11 grid place-items-center rounded-lg border border-slate-200 text-xl" aria-label="Menu">${this.mobileNav?'✕':'☰'}</button>
+        </div>
+      </div>
+      ${this.mobileNav ? `
+      <div class="xl:hidden border-t border-slate-200 bg-white px-6 py-4 grid gap-1">
+        ${links.map(([id,k])=>`<a href="#/${id}" class="py-3 font-bold border-b border-slate-100 ${act===id?'text-[var(--green)]':'text-slate-700'}">${this.t(k)}</a>`).join('')}
+        <a href="#/track" class="py-3 font-bold border-b border-slate-100 text-slate-700">${this.t('track')}</a>
+        <div class="flex items-center gap-3 pt-3">
+          <a href="#/staff-login" class="btn btn-green !py-2.5">${this.t('login')}</a>
+          <button data-act="lang" data-arg="en" class="chip ${this.lang==='en'?'on':''}">EN</button>
+          <button data-act="lang" data-arg="kin" class="chip ${this.lang==='kin'?'on':''}">KIN</button>
+        </div>
+      </div>` : ''}
+    </header>`;
+  }
+
+  footer(){
+    return `
+    <footer class="bg-[var(--ink)] text-slate-300 mt-0">
+      <div class="max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <div class="flex items-center gap-3 mb-4"><span class="w-10 h-10 rounded-xl bg-[var(--green)] text-white grid place-items-center font-black border-b-4 border-[var(--gold)]">B</span><span class="font-black text-white tracking-wide">BETHANY INVESTMENT GROUP</span></div>
+          <p class="text-sm leading-relaxed text-slate-400">${esc(SITE.name)} was created in ${SITE.founded} by the ${esc(SITE.founder)}. We own a hotel and four guesthouses across Rwanda.</p>
+          <div class="flex gap-3 mt-5 text-sm">
+            <a href="${esc(SITE.social.facebook)}" class="hover:text-[var(--gold)]">Facebook</a><a href="${esc(SITE.social.instagram)}" class="hover:text-[var(--gold)]">Instagram</a><a href="${esc(SITE.social.twitter)}" class="hover:text-[var(--gold)]">X</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Explore</h4>
+          <ul class="space-y-2 text-sm">
+            ${[['about','About Company'],['rooms','Rooms & Suites'],['menu','Hotel Menu'],['branches','Our Branches'],['team','Team & Structure'],['blogs','Blogs & News']].map(([i,l])=>`<li><a class="hover:text-[var(--gold)]" href="#/${i}">${l}</a></li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Guest Services</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a class="hover:text-[var(--gold)]" href="#/rooms">Book a Room</a></li>
+            <li><a class="hover:text-[var(--gold)]" href="#/menu">Order Room Refreshments</a></li>
+            <li><a class="hover:text-[var(--gold)]" href="#/track">Track My Order</a></li>
+            <li><a class="hover:text-[var(--gold)]" href="#/contact">Contact & Directions</a></li>
+            <li><a class="hover:text-[var(--gold)]" href="#/staff-login">Staff Workspace</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Contact</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li>📍 ${esc(SITE.addressLine)}</li>
+            <li>📞 <a class="hover:text-[var(--gold)]" href="tel:${esc(SITE.phone.replace(/\s/g,''))}">${esc(SITE.phone)}</a></li>
+            <li>✉️ <a class="hover:text-[var(--gold)]" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></li>
+            <li>🕒 ${esc(SITE.hours)}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/10 py-5 text-center text-xs text-slate-500">© ${new Date().getFullYear()} ${esc(SITE.name)}. All rights reserved. Kigali, Rwanda.</div>
+    </footer>`;
+  }
+
+  floatingButtons(){
+    const n = this.cartCount();
+    return `
+      <a href="https://wa.me/${esc(SITE.whatsapp)}" target="_blank" rel="noopener" class="fixed left-4 bottom-4 z-40 bg-[#25D366] text-white font-extrabold text-sm rounded-full px-4 py-3 shadow-lg hover:brightness-95">💬 WhatsApp</a>
+      ${n && this.route!=='checkout' ? `<a href="#/checkout" class="fixed right-4 bottom-4 z-40 bg-[var(--red)] text-white font-extrabold text-sm rounded-full px-5 py-3 shadow-lg hover:bg-[var(--red-d)]">🛒 Basket (${n}) · ${money(this.cartTotal())}</a>` : ''}`;
+  }
+
+  pageHero(eyebrow, title, sub){
+    return `<section class="page-hero text-white"><div class="max-w-7xl mx-auto px-6 py-20 md:py-24 text-center">
+      <span class="inline-block bg-white/10 border border-white/25 rounded-full px-4 py-1.5 text-[11px] font-extrabold tracking-[.14em] uppercase text-[var(--gold)]">${eyebrow}</span>
+      <h1 class="text-4xl md:text-5xl font-black mt-5">${title}</h1>
+      ${sub?`<p class="max-w-2xl mx-auto mt-4 text-slate-200 leading-relaxed">${sub}</p>`:''}
+    </div></section>`;
+  }
+  sectionHead(eyebrow, title, sub){
+    return `<div class="text-center max-w-2xl mx-auto mb-12"><span class="eyebrow">${eyebrow}</span><h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">${title}</h2>${sub?`<p class="text-slate-500 mt-3 leading-relaxed">${sub}</p>`:''}</div>`;
+  }
+
+  /* ---------- reusable blocks ---------- */
+  roomCard(r){
+    return `<article class="card overflow-hidden flex flex-col">
+      <div class="h-56 img-fallback relative">${imgTag(r.img, r.name, 'w-full h-full object-cover')}
+        <span class="absolute top-3 right-3 bg-[var(--ink)]/85 text-white text-xs font-extrabold px-3 py-1 rounded-full">From ${money(r.price)} / night</span></div>
+      <div class="p-5 flex flex-col grow">
+        <h3 class="font-black text-lg text-slate-900">${esc(r.name)}</h3>
+        <p class="text-xs text-slate-400 font-bold mt-0.5">Up to ${r.guests} guests</p>
+        <p class="text-sm text-slate-600 mt-3 leading-relaxed">${esc(r.desc)}</p>
+        <ul class="flex flex-wrap gap-2 mt-4">${r.features.map(f=>`<li class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">${esc(f)}</li>`).join('')}</ul>
+        <a href="#/rooms" data-act="pickRoom" data-arg="${esc(r.name)}" class="btn btn-green mt-5 w-full">Book This Room</a>
+      </div></article>`;
+  }
+  menuCard(i){
+    return `<article class="card overflow-hidden flex flex-col">
+      <div class="h-44 img-fallback relative">${imgTag(i.image, i.name, 'w-full h-full object-cover')}
+        <span class="absolute top-2 right-2 bg-[var(--ink)]/85 text-white text-[10px] uppercase font-extrabold px-2 py-0.5 rounded tracking-wider">${esc(i.category)}</span></div>
+      <div class="p-4 flex flex-col grow">
+        <div class="flex justify-between gap-2 items-start"><h4 class="font-black text-slate-900 text-sm">${esc(i.name)}</h4><span class="font-black text-[var(--green)] text-sm shrink-0">${money(i.price)}</span></div>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed grow">${esc(i.desc)}</p>
+        <button data-act="addCart" data-arg="${i.id}" class="btn btn-green mt-4 !py-2.5 !text-xs w-full uppercase tracking-wider">+ Add to Basket</button>
+      </div></article>`;
+  }
+  bookingForm(){
+    return `<form data-form="reservation" class="grid gap-4 sm:grid-cols-2">
+      <div><label class="label">Full name</label><input name="name" required class="field" placeholder="Jane Doe"></div>
+      <div><label class="label">Phone</label><input name="phone" required class="field" placeholder="0788 000 000"></div>
+      <div><label class="label">Email (optional)</label><input name="email" type="email" class="field" placeholder="you@example.com"></div>
+      <div><label class="label">Branch</label><select name="branch" class="field">${BRANCHES.map(b=>`<option>${esc(b.name)}</option>`).join('')}</select></div>
+      <div><label class="label">Room type</label><select name="roomType" id="book-room-type" class="field">${ROOMS.map(r=>`<option value="${esc(r.name)}">${esc(r.name)} — from ${money(r.price)}</option>`).join('')}</select></div>
+      <div><label class="label">Guests</label><input name="guests" type="number" min="1" max="10" value="2" class="field"></div>
+      <div><label class="label">Check-in</label><input name="checkin" type="date" required class="field" min="${new Date().toISOString().slice(0,10)}"></div>
+      <div><label class="label">Check-out</label><input name="checkout" type="date" required class="field" min="${new Date().toISOString().slice(0,10)}"></div>
+      <div class="sm:col-span-2"><label class="label">Special requests</label><textarea name="notes" rows="3" class="field" placeholder="Airport pick-up, late arrival, extra bed…"></textarea></div>
+      <div class="sm:col-span-2"><button type="submit" class="btn btn-green w-full">Send Booking Request</button>
+      <p class="text-xs text-slate-400 mt-2 text-center">This is a request, not a confirmed booking. Our reception will contact you to confirm availability and payment.</p></div>
+    </form>`;
+  }
+
+  /* ============================================================
+     PUBLIC PAGES
+     ============================================================ */
+  vHome(){
+    return `
+    <section class="hero text-white relative">
+      <div class="max-w-7xl mx-auto px-6 py-24 md:py-36 text-center">
+        <span class="inline-block bg-blue-600/0 border border-[var(--gold)]/60 bg-white/10 rounded-full px-5 py-2 text-[11px] font-extrabold tracking-[.14em] text-[var(--gold)]">${this.t('badge')}</span>
+        <h1 class="text-4xl sm:text-5xl md:text-7xl font-black mt-6 leading-[1.05]">${this.t('h1a')}<br><span class="text-[var(--gold)]">${this.t('h1b')}</span></h1>
+        <p class="max-w-3xl mx-auto mt-6 text-lg text-slate-200 leading-relaxed">${this.t('sub')}</p>
+        <div class="flex flex-wrap gap-4 justify-center mt-10">
+          <a href="#/rooms" class="btn btn-green !px-8 !py-4">${this.t('book')}</a>
+          <a href="#/menu" class="btn btn-dark !px-8 !py-4">${this.t('order')}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border-b border-slate-200"><div class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      ${[['2011','Year founded'],['5','Branches nationwide'],['4 + 1','Guesthouses + Hotel'],['24/7','Reception service']].map(([n,l])=>`<div><div class="text-3xl md:text-4xl font-black text-[var(--green)]">${n}</div><div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mt-1">${l}</div></div>`).join('')}
+    </div></section>
+
+    <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('What we offer','Everything for a comfortable stay','From a quiet night in Kigali to a lakeside weekend, our branches share one standard of care.')}
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        ${FACILITIES.map(f=>`<div class="card p-6"><div class="w-12 h-12 rounded-xl bg-emerald-50 grid place-items-center text-2xl">${f.icon}</div><h3 class="font-black text-slate-900 mt-4">${f.t}</h3><p class="text-sm text-slate-500 mt-2 leading-relaxed">${f.d}</p></div>`).join('')}
+      </div></div></section>
+
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Rooms & suites','Choose your room','Four room types across our branches. Rates are starting prices per night.')}
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${ROOMS.map(r=>this.roomCard(r)).join('')}</div>
+    </div></section>
+
+    <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Hotel menu','Guest favourites','Breakfast, mains, drinks and desserts — order to your room or table and track it live.')}
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${MENU_ITEMS.filter(i=>['p2','p5','p1','p10'].includes(i.id)).map(i=>this.menuCard(i)).join('')}</div>
+      <div class="text-center mt-10"><a href="#/menu" class="btn btn-line">View Full Menu →</a></div>
+    </div></section>
+
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Our branches','Find us across Rwanda')}
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">${BRANCHES.map(b=>`<div class="card p-5 text-center"><div class="text-3xl">📍</div><h3 class="font-black mt-2 text-slate-900">${esc(b.name)}</h3><p class="text-xs text-slate-500 mt-1 font-semibold">${esc(b.district)}</p><p class="text-[11px] text-[var(--green)] font-extrabold mt-1 uppercase tracking-wide">${esc(b.province)}</p></div>`).join('')}</div>
+    </div></section>
+
+    <section class="bg-[var(--green)] text-white"><div class="max-w-7xl mx-auto px-6 py-14 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div><h2 class="text-2xl md:text-3xl font-black">Ready to stay with Bethany?</h2><p class="text-emerald-50 mt-1">Send a booking request or talk to our team — we reply quickly.</p></div>
+      <div class="flex gap-3 flex-wrap"><a href="#/rooms" class="btn btn-gold">Book a Room</a><a href="#/contact" class="btn" style="border:2px solid #fff;color:#fff">Contact Us</a></div>
+    </div></section>`;
+  }
+
+  vAbout(){
+    return `
+    ${this.pageHero('About company','Bethany Investment Group Ltd','Created in ' + SITE.founded + ' by the ' + esc(SITE.founder) + '.')}
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="eyebrow">Who we are</span>
+        <h2 class="text-3xl font-black text-slate-900 mt-2">A hospitality company built on service</h2>
+        <p class="text-slate-600 mt-4 leading-relaxed">Bethany Investment Group Ltd owns four guesthouses and a hotel. Our head office is in Kiyovu, Kigali, and we manage five branches in different parts of the country. The company was created for profit, with investment decisions proposed by our technical bodies and approved by the Board of Directors.</p>
+        <div class="grid sm:grid-cols-2 gap-4 mt-8">
+          <div class="card p-5 border-l-4 !border-l-[var(--green)]"><h3 class="font-black text-slate-900">Our mission</h3><p class="text-sm text-slate-600 mt-2 leading-relaxed">To consistently exceed customer expectations by providing quality services and creating added value for our stakeholders.</p></div>
+          <div class="card p-5 border-l-4 !border-l-[var(--gold)]"><h3 class="font-black text-slate-900">Our approach</h3><p class="text-sm text-slate-600 mt-2 leading-relaxed">A documented administrative, financial and accounting procedures manual guarantees effective internal control and fast daily decisions.</p></div>
+        </div>
+      </div>
+      <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-200 h-80 lg:h-[26rem] img-fallback">${imgTag('bethe.jpeg','Bethany hotel','w-full h-full object-cover')}</div>
+    </div></section>
+
+    <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Our values','What guides our work')}
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${VALUES.map(v=>`<div class="card p-6 text-center"><div class="text-3xl">${v.icon}</div><h3 class="font-black text-slate-900 mt-3">${v.t}</h3><p class="text-sm text-slate-500 mt-2 leading-relaxed">${v.d}</p></div>`).join('')}</div>
+    </div></section>
+
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Governance','How Bethany is organised','Clear responsibilities at every level keep the company accountable.')}
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">${GOVERNANCE.map(g=>`<div class="card p-6"><div class="text-3xl">${g.icon}</div><h3 class="font-black text-slate-900 mt-3">${g.title}</h3><p class="text-sm text-slate-600 mt-2 leading-relaxed">${g.text}</p></div>`).join('')}</div>
+    </div></section>
+
+    <section class="py-16 bg-[var(--ink)] text-white"><div class="max-w-5xl mx-auto px-6">
+      <h2 class="text-2xl font-black text-center">Our procedures at a glance</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        ${[['Administrative','Human resources, procurement and asset management'],['Financial','Budget preparation, monitoring and cash management'],['Accounting','Consistent accounting organisation and procedures'],['Control','Internal and external control and supervision']].map(([a,b],i)=>`<div class="bg-white/5 border border-white/10 rounded-xl p-5"><div class="text-[var(--gold)] font-black text-sm">PART ${i+2}</div><div class="font-extrabold mt-1">${a}</div><p class="text-xs text-slate-300 mt-2 leading-relaxed">${b}</p></div>`).join('')}
+      </div></div></section>`;
+  }
+
+  vRooms(){
+    return `
+    ${this.pageHero('Rooms & suites','Stay with us','Pick a room type and send your booking request in under a minute.')}
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6"><div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${ROOMS.map(r=>this.roomCard(r)).join('')}</div></div></section>
+    <section id="book" class="py-20 bg-[var(--silver)]"><div class="max-w-4xl mx-auto px-6">
+      ${this.sectionHead('Reservations','Request a booking')}
+      <div class="card p-6 md:p-8 !shadow-lg">${this.bookingForm()}</div>
+    </div></section>
+    <section class="py-16"><div class="max-w-7xl mx-auto px-6">${this.sectionHead('Included with your stay','Comfort as standard')}
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">${FACILITIES.map(f=>`<div class="flex gap-4 items-start"><div class="w-11 h-11 rounded-xl bg-emerald-50 grid place-items-center text-xl shrink-0">${f.icon}</div><div><h3 class="font-black text-slate-900">${f.t}</h3><p class="text-sm text-slate-500 mt-1">${f.d}</p></div></div>`).join('')}</div>
+    </div></section>`;
+  }
+
+  vMenu(){
+    const items = this.menuFilter==='all' ? MENU_ITEMS : MENU_ITEMS.filter(i=>i.category===this.menuFilter);
+    const total = this.cartTotal();
+    return `
+    ${this.pageHero('Hotel menu','Restaurant & room refreshments','Order from the menu, get a tracking code and follow your order live.')}
+    <section class="py-14"><div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-3 gap-8 items-start">
+      <div class="lg:col-span-2">
+        <div class="flex flex-wrap gap-2 pb-4 border-b border-slate-200 mb-6">${CATS.map(c=>`<button data-act="filter" data-arg="${c.id}" class="chip ${this.menuFilter===c.id?'on':''}">${c.icon} ${c.label}</button>`).join('')}</div>
+        <h3 class="font-black text-slate-900 mb-5 flex items-center gap-2"><span class="w-1.5 h-4 bg-[var(--green)] rounded-sm"></span> ${items.length} items</h3>
+        <div class="grid sm:grid-cols-2 gap-6">${items.map(i=>this.menuCard(i)).join('')}</div>
+        <p class="text-xs text-slate-400 mt-8">Prices in USD. Please tell the kitchen about allergies in the order notes.</p>
+      </div>
+      <aside class="card p-5 lg:sticky lg:top-28 !shadow-md">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4"><h3 class="font-black text-slate-900">🛒 Your basket</h3><span class="text-[11px] bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded">${this.cartCount()} items</span></div>
+        ${!this.cart.length ? `<p class="text-slate-400 text-sm text-center py-12">Your basket is empty.</p>` : `
+          <div class="space-y-3 max-h-72 overflow-y-auto pr-1">${this.cart.map(c=>`
+            <div class="flex justify-between items-center text-sm border-b border-slate-100 pb-3">
+              <div><p class="font-bold text-slate-800">${esc(c.product.name)}</p><p class="text-xs text-[var(--green)] font-extrabold">${money(c.product.price)}</p></div>
+              <div class="flex items-center gap-2"><button data-act="qty" data-arg="${c.product.id}|-1" class="w-6 h-6 rounded bg-slate-100 font-black">−</button><span class="w-5 text-center font-black">${c.quantity}</span><button data-act="qty" data-arg="${c.product.id}|1" class="w-6 h-6 rounded bg-slate-100 font-black">+</button></div>
+            </div>`).join('')}</div>
+          <div class="flex justify-between items-center pt-4"><span class="text-xs uppercase font-extrabold text-slate-500">Total</span><span class="text-xl font-black text-slate-900">${money(total)}</span></div>
+          <a href="#/checkout" class="btn btn-green w-full mt-4">Proceed to Checkout</a>`}
+      </aside>
+    </div></section>`;
+  }
+
+  vCheckout(){
+    if (!this.cart.length) return `${this.pageHero('Checkout','Your basket is empty','')}<section class="py-20 text-center"><a href="#/menu" class="btn btn-green">Browse the Menu</a></section>`;
+    return `
+    ${this.pageHero('Checkout','Confirm your order','Enter your details — you will get a tracking code right after.')}
+    <section class="py-14"><div class="max-w-5xl mx-auto px-6 grid md:grid-cols-5 gap-8">
+      <form data-form="order" class="card p-6 md:col-span-3 space-y-4 !shadow-md">
+        <div><label class="label">Guest full name</label><input name="name" required class="field" placeholder="e.g. Jane Doe"></div>
+        <div><label class="label">Mobile phone</label><input name="phone" required class="field" placeholder="e.g. 0788000000"></div>
+        <div><label class="label">Room / table number</label><input name="room" class="field" placeholder="e.g. Room 204 (optional)"></div>
+        <div><label class="label">Notes for the kitchen</label><textarea name="notes" rows="3" class="field" placeholder="Allergies, no onions, etc."></textarea></div>
+        <button type="submit" class="btn btn-red w-full !py-4">Place Order</button>
+        <a href="#/menu" class="block text-center text-sm text-slate-400 font-bold hover:underline">← Back to menu</a>
+      </form>
+      <div class="card p-6 md:col-span-2 h-fit">
+        <h3 class="font-black text-slate-900 mb-4">Order summary</h3>
+        <div class="space-y-2 text-sm">${this.cart.map(c=>`<div class="flex justify-between"><span>${c.quantity} × ${esc(c.product.name)}</span><span class="font-bold">${money(c.product.price*c.quantity)}</span></div>`).join('')}</div>
+        <div class="border-t border-slate-200 mt-4 pt-4 flex justify-between items-center"><span class="text-xs uppercase font-extrabold text-slate-500">Total due</span><span class="text-2xl font-black text-[var(--green)]">${money(this.cartTotal())}</span></div>
+        <p class="text-xs text-slate-400 mt-3">Payment is settled with the cashier / reception when your order is served.</p>
+      </div>
+    </div></section>`;
+  }
+
+  vSuccess(){
+    return `<section class="py-24 px-6"><div class="max-w-md mx-auto card p-8 text-center !border-2 !border-[var(--green)] !shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-50 text-[var(--green)] grid place-items-center text-2xl font-black border border-[var(--green)]">✓</div>
+      <h1 class="text-2xl font-black text-slate-900 mt-4">Order received!</h1>
+      <p class="text-sm text-slate-500 mt-2">Keep this tracking code to follow your order.</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-5"><div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Tracking code</div><div class="font-mono text-2xl font-black text-[var(--red)] tracking-wider mt-1 select-all">${esc(this.generatedOrderId)}</div></div>
+      <div class="grid gap-3 mt-6"><a href="#/track" data-act="trackNow" data-arg="${esc(this.generatedOrderId)}" class="btn btn-green">Track This Order</a><a href="#/home" class="btn btn-line">Back to Home</a></div>
+    </div></section>`;
+  }
+
+  vTrack(){
+    const o = this.trackResult;
+    const stages = ['PENDING EXECUTION','PREPARING','DISPATCHED','RECEIVED & COMPLETED'];
+    const idx = o ? Math.max(0, stages.indexOf(o.status)) : -1;
+    return `
+    ${this.pageHero('Order tracking','Track your order','Enter the code you received after checkout.')}
+    <section class="py-14"><div class="max-w-xl mx-auto px-6">
+      <div class="card p-6 !shadow-lg">
+        <form data-form="track" class="flex gap-2">
+          <input name="id" value="${esc(this.trackId)}" placeholder="e.g. BETH-12345" class="field font-mono uppercase font-bold">
+          <button class="btn btn-dark !px-6">Search</button>
+        </form>
+        ${!o ? `<div class="text-center py-12 mt-6 border-2 border-dashed border-slate-200 rounded-xl text-sm text-slate-400">${this.trackMissing ? 'No order found with that code. Please check and try again.' : 'Your order progress will appear here.'}</div>` : `
+        <div class="mt-6 space-y-5">
+          <div class="flex justify-between items-start gap-3"><div><p class="text-[10px] uppercase font-extrabold text-slate-400">Order for</p><p class="font-black text-slate-900">${esc(o.guestName)}</p></div><span class="px-3 py-1 rounded text-[10px] uppercase font-extrabold bg-amber-100 text-amber-800 border border-amber-200">${esc(o.status)}</span></div>
+          <div class="grid grid-cols-4 gap-1">${stages.map((s,i)=>`<div><div class="h-1.5 rounded-full ${i<=idx?'bg-[var(--green)]':'bg-slate-200'}"></div><p class="text-[9px] font-extrabold uppercase mt-1.5 ${i<=idx?'text-[var(--green)]':'text-slate-400'}">${['Received','Preparing','Dispatched','Completed'][i]}</p></div>`).join('')}</div>
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 divide-y divide-slate-100 text-sm">${o.items.map(i=>`<div class="flex justify-between py-1.5"><span>• ${esc(i.name)}</span><span class="text-slate-400">Qty ${esc(i.qty)}</span></div>`).join('')}</div>
+          <div class="flex justify-between items-center"><span class="text-xs uppercase font-extrabold text-slate-400">Total</span><span class="text-xl font-black text-[var(--green)]">${money(o.total)}</span></div>
+          ${o.status!=='RECEIVED & COMPLETED' ? `<button data-act="markReceived" data-arg="${esc(o.id)}" class="btn btn-green w-full">✔ I have received my order</button>` : `<div class="bg-emerald-50 border border-emerald-200 text-[var(--green)] p-3 rounded-lg text-center font-extrabold text-sm">🎉 Order completed. Thank you!</div>`}
+        </div>`}
+      </div>
+    </div></section>`;
+  }
+
+  vBranches(){
+    return `
+    ${this.pageHero('Our branches','Five branches, one standard','Head office in Kiyovu, Kigali.')}
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      ${BRANCHES.map((b,i)=>`<article class="card p-6">
+        <div class="flex items-center justify-between"><div class="w-12 h-12 rounded-xl bg-emerald-50 grid place-items-center text-2xl">🏨</div>${b.name==='Kiyovu Branch'?'<span class="text-[10px] font-extrabold bg-[var(--gold)]/20 text-amber-800 border border-[var(--gold)] px-2 py-1 rounded-full uppercase">Head office</span>':''}</div>
+        <h3 class="font-black text-xl text-slate-900 mt-4">${esc(b.name)}</h3>
+        <p class="text-sm text-slate-600 mt-1 font-semibold">${esc(b.district)} · ${esc(b.province)}</p>
+        <p class="text-sm text-slate-500 mt-3 leading-relaxed">${esc(b.note)}</p>
+        <div class="flex gap-2 mt-5"><a href="#/rooms" data-act="pickBranch" data-arg="${esc(b.name)}" class="btn btn-green !py-2.5 !text-xs">Book here</a><a href="https://www.google.com/maps/search/${encodeURIComponent('Bethany ' + b.district + ' Rwanda')}" target="_blank" rel="noopener" class="btn btn-line !py-2.5 !text-xs">View map</a></div>
+      </article>`).join('')}
+    </div></section>`;
+  }
+
+  vTeam(){
+    return `
+    ${this.pageHero('Team','The people behind Bethany','Defined roles and responsibilities at head office and in every branch.')}
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Governance bodies','Leadership & oversight')}
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 mb-20">${GOVERNANCE.map(g=>`<div class="card p-5 flex gap-4"><div class="text-3xl">${g.icon}</div><div><h3 class="font-black text-slate-900">${g.title}</h3><p class="text-sm text-slate-500 mt-1 leading-relaxed">${g.text}</p></div></div>`).join('')}</div>
+      ${this.sectionHead('Roles','What each team does')}
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">${TEAM_ROLES.map(r=>`<div class="card p-6"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-emerald-50 grid place-items-center text-xl">${r.icon}</div><h3 class="font-black text-slate-900">${r.role}</h3></div><ul class="mt-4 space-y-2 text-sm text-slate-600">${r.points.map(p=>`<li class="flex gap-2"><span class="text-[var(--green)] font-black">✓</span><span>${p}</span></li>`).join('')}</ul></div>`).join('')}</div>
+      <div class="mt-16 rounded-2xl bg-[var(--green)] text-white p-8 md:p-10 text-center"><h3 class="text-2xl font-black">Join our team</h3><p class="text-emerald-50 mt-2 max-w-xl mx-auto">Vacancies are published with clear terms of reference and selected objectively. Send us a message to ask about current openings.</p><a href="#/contact" data-act="subject" data-arg="Careers" class="btn btn-gold mt-5">Ask About Careers</a></div>
+    </div></section>`;
+  }
+
+  vBlogs(){
+    return `
+    ${this.pageHero('Blogs & news','Latest from Bethany','Updates from our kitchen, rooms and branches.')}
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6 grid gap-6 md:grid-cols-3">
+      ${BLOGS.map(b=>`<article class="card overflow-hidden flex flex-col"><div class="h-48 img-fallback">${imgTag(b.img,b.title,'w-full h-full object-cover')}</div>
+        <div class="p-6 flex flex-col grow"><div class="flex justify-between text-xs"><span class="font-extrabold uppercase text-[var(--green)] tracking-wider">${b.tag}</span><span class="text-slate-400 font-semibold">${b.date}</span></div>
+        <h3 class="font-black text-lg text-slate-900 mt-3 leading-snug">${b.title}</h3><p class="text-sm text-slate-500 mt-3 leading-relaxed grow">${b.text}</p>
+        <a href="#/contact" class="text-sm font-extrabold text-[var(--green)] mt-5 hover:underline">Ask us more →</a></div></article>`).join('')}
+    </div></section>`;
+  }
+
+  vContact(){
+    return `
+    ${this.pageHero('Contact us','We would love to hear from you','Questions about rooms, the menu, events or careers? Send us a message.')}
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6 grid gap-10 lg:grid-cols-5">
+      <div class="lg:col-span-2 space-y-5">
+        ${[['📍','Head office',SITE.addressLine],['📞','Phone',`<a class="hover:text-[var(--green)]" href="tel:${esc(SITE.phone.replace(/\s/g,''))}">${esc(SITE.phone)}</a>`],['✉️','Email',`<a class="hover:text-[var(--green)]" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`],['🕒','Hours',esc(SITE.hours)]].map(([i,t,v])=>`<div class="card p-5 flex gap-4"><div class="w-11 h-11 rounded-xl bg-emerald-50 grid place-items-center text-xl shrink-0">${i}</div><div><div class="text-[11px] uppercase font-extrabold tracking-wider text-slate-400">${t}</div><div class="font-bold text-slate-800 mt-0.5 text-sm">${v}</div></div></div>`).join('')}
+        <a href="https://wa.me/${esc(SITE.whatsapp)}" target="_blank" rel="noopener" class="btn w-full" style="background:#25D366;color:#fff">💬 Chat on WhatsApp</a>
+        <div class="card overflow-hidden h-56"><iframe title="Map of Bethany head office, Kiyovu, Kigali" class="w-full h-full border-0" loading="lazy" src="https://www.google.com/maps?q=Kiyovu%2C%20Kigali%2C%20Rwanda&output=embed"></iframe></div>
+      </div>
+      <form data-form="contact" class="card p-6 md:p-8 lg:col-span-3 grid sm:grid-cols-2 gap-4 !shadow-lg h-fit">
+        <div><label class="label">Your name</label><input name="name" required class="field"></div>
+        <div><label class="label">Email</label><input name="email" type="email" required class="field"></div>
+        <div><label class="label">Phone (optional)</label><input name="phone" class="field"></div>
+        <div><label class="label">Subject</label><select name="subject" id="contact-subject" class="field"><option>General enquiry</option><option>Room booking</option><option>Restaurant & menu</option><option>Events & meetings</option><option>Careers</option><option>Feedback</option></select></div>
+        <div class="sm:col-span-2"><label class="label">Message</label><textarea name="message" rows="6" required class="field"></textarea></div>
+        <div class="sm:col-span-2"><button type="submit" class="btn btn-green w-full">Send Message</button></div>
+      </form>
+    </div></section>`;
+  }
+
+  /* ============================================================
+     STAFF WORKSPACE (Bethany Management System)
+     ============================================================ */
+  vStaffLogin(){
+    return `<div class="min-h-screen grid place-items-center bg-[var(--ink)] px-4"><div class="w-full max-w-sm bg-white rounded-2xl p-7 shadow-2xl border-t-4 border-[var(--gold)]">
+      <div class="w-12 h-12 mx-auto rounded-xl bg-[var(--green)] text-white grid place-items-center font-black text-xl">B</div>
+      <h1 class="text-base font-black text-slate-900 text-center uppercase tracking-wider mt-4">Staff Workspace</h1>
+      <p class="text-xs text-slate-400 text-center mt-1 mb-6">Bethany Management System</p>
+      <form data-form="staff-login" class="space-y-4">
+        <div><label class="label">Duty role title</label><input name="role" required class="field" placeholder="e.g. Receptionist, Kitchen Head, Manager"></div>
+        <button class="btn btn-green w-full">Start Session</button>
+      </form>
+      <a href="#/home" class="block text-center text-xs text-slate-400 font-bold mt-4 hover:underline">← Back to website</a>
+    </div></div>`;
+  }
+
+  vStaff(){
+    const MODS = [['mod1','1. Reservations'],['mod2','2. Front Office'],['mod3','3. Rooms & Housekeeping'],['mod4','4. Restaurant & Orders'],['mod5','5. Inventory & Stock'],['mod6','6. Finance & Billing'],['mod7','7. HR & Access'],['mod8','8. Analytics'],['mod9','9. CRM & Messages']];
+    return `<div class="min-h-screen flex flex-col bg-slate-50">
+      <header class="bg-white px-6 py-4 flex justify-between items-center border-b border-slate-200 gap-3 flex-wrap">
+        <div><h1 class="text-xs font-black tracking-widest text-slate-900 uppercase">Bethany Control Terminal</h1>
+          <p class="text-[11px] font-bold mt-1 text-[var(--green)] inline-flex items-center gap-1.5 bg-[var(--gold)]/20 px-3 py-1 rounded-full border border-[var(--gold)]"><span class="w-2 h-2 rounded-full bg-[var(--green)] animate-pulse"></span>ROLE: <span class="uppercase text-slate-900">${esc(this.staffRole)}</span></p></div>
+        <div class="flex gap-2"><a href="#/home" class="btn btn-line !py-2 !text-xs">🌐 Website</a><button data-act="staffLogout" class="btn !py-2 !text-xs border border-slate-300 text-slate-600 bg-white hover:bg-slate-100">🚪 Logout</button></div>
+      </header>
+      <div class="flex-1 flex flex-col lg:flex-row">
+        <aside class="w-full lg:w-64 bg-white p-4 border-r border-slate-200 shrink-0">
+          <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1 mb-3">Departments</p>
+          <nav class="grid gap-1 grid-cols-2 lg:grid-cols-1">${MODS.map(([id,t])=>`<button data-act="tab" data-arg="${id}" class="text-left px-3 py-3 rounded-lg text-xs font-black transition ${this.tab===id?'bg-[var(--green)] text-white shadow border-b-2 border-[var(--gold)]':'hover:bg-slate-50 text-slate-600'}">${t}</button>`).join('')}</nav>
+        </aside>
+        <main class="flex-1 p-4 md:p-6"><div class="bg-white rounded-xl border border-slate-200 p-5 md:p-6 min-h-[520px]">${this.staffTab()}</div></main>
+      </div></div>`;
+  }
+
+  staffTab(){
+    const H = (n,sub)=>`<h2 class="text-sm font-black text-slate-900 mb-1">${n}</h2><p class="text-xs text-slate-400 mb-5">${sub}</p>`;
+    switch(this.tab){
+      case 'mod1': {
+        const nNew = this.reservations.filter(r=>r.status==='NEW').length;
+        return H('1. Reservations & Bookings','Booking requests submitted from the website.') + `
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="p-4 bg-emerald-50 border border-emerald-100 rounded-xl text-center"><div class="text-xl font-black text-[var(--green)]">${this.reservations.length}</div><div class="text-[10px] text-slate-400 uppercase font-extrabold">Total requests</div></div>
+          <div class="p-4 bg-amber-50 border border-amber-100 rounded-xl text-center"><div class="text-xl font-black text-amber-700">${nNew}</div><div class="text-[10px] text-slate-400 uppercase font-extrabold">New</div></div>
+          <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl text-center"><div class="text-xl font-black text-blue-700">${this.reservations.filter(r=>r.status==='CONFIRMED').length}</div><div class="text-[10px] text-slate-400 uppercase font-extrabold">Confirmed</div></div>
+        </div>
+        <div class="space-y-3">${this.reservations.map(r=>`<div class="border border-slate-200 rounded-xl p-4 text-xs">
+          <div class="flex justify-between gap-2 flex-wrap"><div><span class="font-mono font-black text-[var(--red)]">${esc(r.refId)}</span> · <b class="text-slate-900">${esc(r.guestName)}</b> · ${esc(r.phone)}</div><span class="px-2 py-0.5 rounded font-extrabold text-[10px] bg-slate-100">${esc(r.status)}</span></div>
+          <p class="text-slate-500 mt-1">${esc(r.roomType)} · ${esc(r.branch)} · ${esc(r.checkin)} → ${esc(r.checkout)} · ${esc(r.guests)} guest(s)</p>
+          ${r.notes?`<p class="text-slate-400 mt-1 italic">“${esc(r.notes)}”</p>`:''}
+          <div class="flex gap-2 mt-3"><button data-act="resStatus" data-arg="${esc(r.id)}|CONFIRMED" class="btn btn-green !py-1.5 !px-3 !text-[11px]">Confirm</button><button data-act="resStatus" data-arg="${esc(r.id)}|CHECKED IN" class="btn btn-dark !py-1.5 !px-3 !text-[11px]">Check in</button><button data-act="resStatus" data-arg="${esc(r.id)}|CANCELLED" class="btn btn-line !py-1.5 !px-3 !text-[11px]" style="border-color:var(--red);color:var(--red)">Cancel</button></div></div>`).join('') || '<p class="text-center text-slate-400 italic py-12 text-sm">No reservation requests yet.</p>'}</div>`;
+      }
+      case 'mod2': {
+        const inn = this.reservations.filter(r=>['CONFIRMED','CHECKED IN'].includes(r.status));
+        return H('2. Front Office Control','Confirmed arrivals and guests currently checked in.') + `<div class="space-y-2">${inn.map(r=>`<div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs font-bold"><span>${esc(r.roomType)} — ${esc(r.guestName)} (${esc(r.checkin)})</span><span class="text-[10px] px-2 py-0.5 rounded font-extrabold ${r.status==='CHECKED IN'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${esc(r.status)}</span></div>`).join('') || '<p class="text-center text-slate-400 italic py-12 text-sm">No confirmed arrivals. Confirm requests in Reservations.</p>'}</div>
+        <p class="text-[11px] text-slate-400 mt-4">Guest data to record at check-in: name, phone, address, passport number.</p>`;
+      }
+      case 'mod3':
+        return H('3. Room & Housekeeping','Add rooms, update cleaning status or remove entries (kept in this browser session).') + `
+        <div class="grid xl:grid-cols-3 gap-6 items-start">
+          <form data-form="room" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+            <h3 class="font-black uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2">Register room</h3>
+            <div><label class="label">Room number</label><input name="number" required class="field !p-2" placeholder="402"></div>
+            <div><label class="label">Room type</label><input name="type" required class="field !p-2" placeholder="Honeymoon Villa"></div>
+            <div class="grid grid-cols-2 gap-2"><div><label class="label">Status</label><select name="status" class="field !p-2"><option>Clean</option><option>Dirty</option><option>Out of Order</option></select></div><div><label class="label">Attendant</label><input name="staff" class="field !p-2" placeholder="Sarah M."></div></div>
+            <button class="btn btn-dark w-full !py-2.5 !text-xs">Add room</button>
+          </form>
+          <div class="xl:col-span-2 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+            ${this.hk.map(r=>{ const b = r.status==='Clean'?'bg-emerald-100 text-emerald-800':r.status==='Dirty'?'bg-amber-100 text-amber-800':'bg-rose-100 text-rose-800';
+              return `<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"><div><h4 class="font-black text-sm text-slate-900">Room ${esc(r.number)} — <span class="font-normal text-slate-500">${esc(r.type)}</span></h4><p class="text-slate-400 mt-0.5">Crew: <b class="text-slate-600">${esc(r.staff)}</b></p></div>
+              <div class="flex items-center gap-2"><select data-change="hkStatus" data-arg="${esc(r.id)}" class="border border-slate-300 bg-slate-50 rounded px-2 py-1.5 font-bold">${['Clean','Dirty','Out of Order'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select><span class="px-2 py-1 rounded font-extrabold uppercase text-[10px] ${b}">${esc(r.status)}</span><button data-act="hkDel" data-arg="${esc(r.id)}" class="border border-red-200 text-[var(--red)] hover:bg-red-50 p-1.5 rounded">🗑</button></div></div>`; }).join('') || '<div class="p-12 text-center text-slate-400 italic">No rooms. Add one.</div>'}
+          </div></div>`;
+      case 'mod4':
+        return H('4. Restaurant & Orders','Live orders from the website. Update progress on behalf of the kitchen team.') + `
+        <div class="grid xl:grid-cols-3 gap-6 items-start">
+          <div class="xl:col-span-2 overflow-x-auto border border-slate-200 rounded-xl">
+            ${!this.orders.length ? `<div class="p-16 text-center text-xs text-slate-400 font-bold">📡 Listening for live orders…</div>` : `
+            <table class="w-full text-left text-xs"><thead><tr class="bg-slate-50 text-slate-500 border-b border-slate-200"><th class="p-3">Ref</th><th class="p-3">Guest</th><th class="p-3">Total</th><th class="p-3">Status</th><th class="p-3 text-right">Action</th></tr></thead>
+            <tbody class="divide-y divide-slate-100 font-bold">${this.orders.map(o=>`<tr class="${this.selectedOrder&&this.selectedOrder.id===o.id?'bg-emerald-50/50':''}"><td class="p-3 font-mono text-[var(--red)]">${esc(o.orderRefId||o.referenceId)}</td><td class="p-3 text-slate-900">${esc(o.guestName)}</td><td class="p-3 text-[var(--green)]">${money(o.total)}</td><td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] uppercase bg-zinc-100 text-zinc-700">${esc(o.status)}</span></td><td class="p-3 text-right"><button data-act="inspect" data-arg="${esc(o.id)}" class="btn btn-dark !py-1.5 !px-3 !text-[11px]">Inspect</button></td></tr>`).join('')}</tbody></table>`}
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 min-h-[200px]">
+            <h3 class="text-xs font-black uppercase tracking-wider border-b border-slate-200 pb-2 mb-3 flex justify-between">Order workflow ${this.selectedOrder?'<button data-act="closeInspect" class="text-slate-400">✕</button>':''}</h3>
+            ${!this.selectedOrder ? `<p class="text-center py-10 text-xs text-slate-400 italic">Select an order to see details.</p>` : `
+            <div class="space-y-3 text-xs font-bold">
+              <div class="bg-white p-3 rounded-lg border border-slate-100"><p class="text-slate-400 uppercase text-[9px]">Guest / room / phone</p><p class="text-slate-800 mt-0.5">${esc(this.selectedOrder.guestName)} · ${esc(this.selectedOrder.room)} · <span class="font-mono">${esc(this.selectedOrder.mobile)}</span></p></div>
+              <div class="bg-white p-3 rounded-lg border border-slate-100"><p class="text-slate-400 uppercase text-[9px] mb-1">Items</p>${(this.selectedOrder.items||[]).map(i=>`<div class="flex justify-between py-1"><span>${esc(i.name)}</span><span class="bg-slate-100 px-2 rounded text-[10px]">Qty ${esc(i.qty)}</span></div>`).join('')}${this.selectedOrder.notes?`<p class="mt-2 text-amber-700 font-semibold">📝 ${esc(this.selectedOrder.notes)}</p>`:''}</div>
+              <div class="grid grid-cols-2 gap-2"><button data-act="setStatus" data-arg="PREPARING" class="btn !py-2 !text-[10px] uppercase" style="background:#f59e0b;color:#fff">Set preparing</button><button data-act="setStatus" data-arg="DISPATCHED" class="btn !py-2 !text-[10px] uppercase" style="background:#2563eb;color:#fff">Set dispatched</button></div>
+            </div>`}
+          </div></div>`;
+      case 'mod5':
+        return H('5. Inventory & Stock','Add items, adjust counts and clear entries (kept in this browser session).') + `
+        <div class="grid xl:grid-cols-3 gap-6 items-start">
+          <form data-form="inventory" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+            <h3 class="font-black uppercase tracking-wider border-b border-slate-200 pb-2">Register stock</h3>
+            <div><label class="label">Item name</label><input name="name" required class="field !p-2"></div>
+            <div class="grid grid-cols-2 gap-2"><div><label class="label">Qty</label><input name="qty" type="number" min="0" required class="field !p-2"></div><div><label class="label">Unit</label><input name="unit" required class="field !p-2" placeholder="Liters"></div></div>
+            <div><label class="label">Low-stock level</label><input name="min" type="number" min="1" required class="field !p-2"></div>
+            <button class="btn btn-dark w-full !py-2.5 !text-xs">Add to inventory</button>
+          </form>
+          <div class="xl:col-span-2 border border-slate-200 rounded-xl divide-y divide-slate-100">
+            ${this.inventory.map(i=>{ const low = i.qty<=i.min; return `<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"><div><h4 class="font-black text-sm text-slate-900">${esc(i.name)}</h4><div class="flex gap-2 items-center mt-1"><span class="text-slate-400">Min ${i.min} ${esc(i.unit)}</span>${low?'<span class="bg-rose-100 text-rose-800 text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase">⚠ Low stock</span>':'<span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase">✔ OK</span>'}</div></div>
+              <div class="flex items-center gap-3"><div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded border border-slate-200"><button data-act="invQty" data-arg="${i.id}|-1" class="w-6 h-6 bg-white rounded border border-slate-300 font-black">−</button><span class="w-20 text-center font-mono font-black">${i.qty} <span class="text-[10px] font-sans font-normal text-slate-500">${esc(i.unit)}</span></span><button data-act="invQty" data-arg="${i.id}|1" class="w-6 h-6 bg-white rounded border border-slate-300 font-black">+</button></div><button data-act="invDel" data-arg="${i.id}" class="border border-red-200 text-[var(--red)] hover:bg-red-50 px-2.5 py-1.5 rounded-lg font-extrabold uppercase text-[11px]">🗑 Delete</button></div></div>`; }).join('') || '<div class="p-12 text-center text-slate-400 italic">No stock items.</div>'}
+          </div></div>`;
+      case 'mod6': {
+        const bo = this.orders.find(o=>o.id===this.billOrderId);
+        return H('6. Finance & Billing','Aggregated income from web orders and invoice splitting.') + `
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-xl p-6 border-b-4 border-[var(--gold)] flex flex-wrap items-center justify-between gap-4 mb-6"><div><span class="text-[10px] tracking-widest font-extrabold uppercase text-emerald-100">Total combined order income</span><div class="text-3xl font-black mt-1">${money(this.income())}</div></div><div class="bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-xs font-mono font-bold">${this.orders.length} invoices</div></div>
+        <div class="grid lg:grid-cols-2 gap-6 items-start">
+          <div class="border border-slate-200 rounded-xl p-4"><p class="text-[10px] font-extrabold uppercase text-slate-400 mb-2">Select an order to split</p><div class="space-y-2 max-h-60 overflow-y-auto">${this.orders.map(o=>`<div data-act="billSel" data-arg="${esc(o.id)}" class="cursor-pointer border p-3 rounded-lg flex justify-between text-xs font-bold ${this.billOrderId===o.id?'border-[var(--green)] bg-emerald-50/50':'border-slate-200 hover:bg-slate-50'}"><div><span class="font-mono text-[var(--red)] block">${esc(o.orderRefId||o.referenceId)}</span><span class="text-slate-600">${esc(o.guestName)}</span></div><span class="font-black">${money(o.total)}</span></div>`).join('') || '<p class="text-xs text-slate-400 italic text-center py-6">No orders yet.</p>'}</div></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4"><h3 class="text-xs font-black uppercase border-b border-slate-200 pb-2 mb-3">🧮 Invoice division</h3>
+          ${!bo ? '<p class="text-xs text-slate-400 italic text-center py-6">Select an order on the left.</p>' : `<div class="space-y-3 text-xs font-bold"><div class="flex justify-between"><span class="text-slate-500">Ticket total</span><span class="font-black text-sm">${money(bo.total)}</span></div>
+            <select data-change="split" class="w-full border border-slate-300 rounded p-2 font-bold bg-white">${[2,3,4].map(n=>`<option value="${n}" ${this.splitCount===n?'selected':''}>${n} separate receipts</option>`).join('')}</select>
+            <div class="space-y-1">${Array.from({length:this.splitCount}).map((_,i)=>`<div class="flex justify-between bg-white p-2 rounded border border-slate-100"><span class="font-mono text-slate-600">Receipt #${i+1}</span><span class="text-[var(--green)] font-black">${money(bo.total/this.splitCount)}</span></div>`).join('')}</div></div>`}</div>
+        </div>`;
+      }
+      case 'mod7':
+        return H('7. HR & Access','Personnel management checklist from the procedures manual.') + `
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="border border-slate-200 rounded-xl p-4"><h3 class="font-black uppercase tracking-wider mb-2">Individual personnel file</h3><ul class="space-y-1 text-slate-600 list-disc pl-4"><li>Job application letter & CV</li><li>Recruitment test results</li><li>Birth certificate extract</li><li>Legalised diplomas, work & internship certificates</li><li>Signed employment contract (3 copies)</li><li>Disciplinary records & correspondence</li><li>One photo ID</li></ul></div>
+          <div class="border border-slate-200 rounded-xl p-4"><h3 class="font-black uppercase tracking-wider mb-2">Monthly HR duties</h3><ul class="space-y-1 text-slate-600 list-disc pl-4"><li>Prepare payroll for every employee</li><li>Declarations to RSSB and RRA</li><li>Update personnel database</li><li>Track performance, discipline and punctuality</li></ul></div>
+        </div>
+        <div class="mt-4 p-3 bg-slate-100 border rounded-lg font-mono text-[11px] text-slate-600">Session role: ${esc(this.staffRole)} · started ${new Date().toLocaleTimeString()}</div>`;
+      case 'mod8': {
+        const counts = {}; this.orders.forEach(o=>(o.items||[]).forEach(i=>counts[i.name]=(counts[i.name]||0)+Number(i.qty||0)));
+        const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6); const mx = top.length?top[0][1]:1;
+        const st = {}; this.orders.forEach(o=>st[o.status]=(st[o.status]||0)+1);
+        return H('8. Analytics','Live performance from orders and reservations.') + `
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">${[['Orders',this.orders.length],['Income',money(this.income())],['Reservations',this.reservations.length],['Avg order',money(this.orders.length?this.income()/this.orders.length:0)]].map(([l,v])=>`<div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center"><div class="text-xl font-black text-slate-900">${v}</div><div class="text-[10px] uppercase font-extrabold text-slate-400">${l}</div></div>`).join('')}</div>
+        <div class="grid md:grid-cols-2 gap-6"><div><h3 class="text-xs font-black uppercase mb-3">Top-selling items</h3>${top.map(([n,c])=>`<div class="mb-2"><div class="flex justify-between text-xs font-bold"><span>${esc(n)}</span><span>${c}</span></div><div class="h-2 bg-slate-100 rounded"><div class="h-2 rounded bg-[var(--green)]" style="width:${Math.round(c/mx*100)}%"></div></div></div>`).join('')||'<p class="text-xs text-slate-400 italic">No data yet.</p>'}</div>
+        <div><h3 class="text-xs font-black uppercase mb-3">Orders by status</h3>${Object.entries(st).map(([k,v])=>`<div class="flex justify-between text-xs font-bold bg-slate-50 border border-slate-100 rounded p-2 mb-1"><span>${esc(k)}</span><span>${v}</span></div>`).join('')||'<p class="text-xs text-slate-400 italic">No data yet.</p>'}</div></div>`;
+      }
+      case 'mod9':
+        return H('9. CRM & Messages','Messages sent through the website contact form.') + `<div class="space-y-3">${this.messages.map(m=>`<div class="border border-slate-200 rounded-xl p-4 text-xs"><div class="flex justify-between flex-wrap gap-2"><b class="text-slate-900 text-sm">${esc(m.name)}</b><span class="px-2 py-0.5 rounded bg-slate-100 font-extrabold text-[10px]">${esc(m.subject)}</span></div><p class="text-slate-400 mt-0.5">${esc(m.email)} ${m.phone?'· '+esc(m.phone):''}</p><p class="text-slate-700 mt-2 leading-relaxed whitespace-pre-line">${esc(m.message)}</p></div>`).join('') || '<p class="text-center text-slate-400 italic py-12 text-sm">No messages yet.</p>'}</div>`;
+      default: return '';
+    }
+  }
+
+  /* ============================================================
+     EVENTS (delegated)
+     ============================================================ */
+  bind(){
+    const root = document.getElementById('root');
+
+    root.addEventListener('click', e => {
+      const el = e.target.closest('[data-act]'); if(!el) return;
+      const act = el.dataset.act, arg = el.dataset.arg;
+      switch(act){
+        case 'lang': this.lang = arg; localStorage.setItem('bethany_lang', arg); this.render(true); break;
+        case 'toggleNav': this.mobileNav = !this.mobileNav; this.render(true); break;
+        case 'addCart': this.addToCart(arg); break;
+        case 'qty': { const [id,d] = arg.split('|'); this.adjustQty(id, Number(d)); break; }
+        case 'filter': this.menuFilter = arg; this.render(true); break;
+        case 'pickRoom': setTimeout(()=>{ const s=document.getElementById('book-room-type'); if(s) s.value=arg; document.getElementById('book')?.scrollIntoView({behavior:'smooth'}); }, 80); break;
+        case 'pickBranch': setTimeout(()=>{ const s=document.querySelector('form[data-form=reservation] select[name=branch]'); if(s) s.value=arg; document.getElementById('book')?.scrollIntoView({behavior:'smooth'}); }, 80); break;
+        case 'subject': setTimeout(()=>{ const s=document.getElementById('contact-subject'); if(s) s.value=arg; }, 80); break;
+        case 'trackNow': setTimeout(()=>this.trackSearch(arg), 80); break;
+        case 'markReceived': this.setOrderStatus(arg, 'RECEIVED & COMPLETED'); break;
+        case 'staffLogout': this.staffRole=''; this.stopStaffListeners(); this.go('home'); break;
+        case 'tab': this.tab = arg; this.render(true); break;
+        case 'inspect': this.selectedOrder = this.orders.find(o=>o.id===arg) || null; this.render(true); break;
+        case 'closeInspect': this.selectedOrder = null; this.render(true); break;
+        case 'setStatus': if(this.selectedOrder) this.setOrderStatus(this.selectedOrder.id, arg); break;
+        case 'resStatus': { const [id,s] = arg.split('|'); db.collection('reservations').doc(id).update({status:s}).then(()=>toast('Reservation ' + s.toLowerCase())).catch(()=>toast('Could not update reservation.')); break; }
+        case 'billSel': this.billOrderId = arg; this.render(true); break;
+        case 'hkDel': if(confirm('Remove this room entry?')){ this.hk = this.hk.filter(r=>r.id!==arg); this.render(true); } break;
+        case 'invQty': { const [id,d] = arg.split('|'); const it=this.inventory.find(i=>i.id===id); if(it){ it.qty=Math.max(0,it.qty+Number(d)); this.render(true);} break; }
+        case 'invDel': if(confirm('Remove this item from inventory?')){ this.inventory = this.inventory.filter(i=>i.id!==arg); this.render(true); } break;
+      }
+    });
+
+    root.addEventListener('change', e => {
+      const el = e.target.closest('[data-change]'); if(!el) return;
+      if (el.dataset.change==='hkStatus'){ const r=this.hk.find(x=>x.id===el.dataset.arg); if(r){ r.status=el.value; this.render(true);} }
+      if (el.dataset.change==='split'){ this.splitCount = parseInt(el.value); this.render(true); }
+    });
+
+    root.addEventListener('submit', e => {
+      const f = e.target.closest('form[data-form]'); if(!f) return;
+      e.preventDefault();
+      switch(f.dataset.form){
+        case 'reservation': this.submitReservation(f); break;
+        case 'contact': this.submitContact(f); break;
+        case 'order': this.submitOrder(f); break;
+        case 'track': this.trackSearch(f.id.value); break;
+        case 'staff-login': this.staffRole = f.role.value.trim(); if(this.staffRole){ this.startStaffListeners(); this.go('staff'); } break;
+        case 'room': this.hk.push({ id:'rm_'+Date.now(), number:f.number.value.trim(), type:f.type.value.trim(), status:f.status.value, staff:f.staff.value.trim()||'Unassigned' }); this.render(true); toast('Room added'); break;
+        case 'inventory': this.inventory.push({ id:'inv_'+Date.now(), name:f.name.value.trim(), qty:parseInt(f.qty.value)||0, unit:f.unit.value.trim()||'Units', min:parseInt(f.min.value)||10 }); this.render(true); toast('Item added'); break;
+      }
+    });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => { window.bethany = new BethanySite(); });
+</script>
+</body>
+</html>
