@@ -16,8 +16,8 @@
   }
   html{scroll-behavior:smooth}
   body{font-family:'Inter',system-ui,sans-serif;background:#fff;color:#1e293b}
-  .hero{background:linear-gradient(rgba(6,40,20,.72),rgba(0,0,0,.82)),url('bethe.jpeg');background-size:cover;background-position:center}
-  .page-hero{background:linear-gradient(rgba(6,40,20,.78),rgba(0,0,0,.85)),url('bethe.jpeg');background-size:cover;background-position:center}
+  .hero{background:linear-gradient(rgba(6,40,20,.72),rgba(0,0,0,.82)),url('bethooo.jpeg');background-size:cover;background-position:center}
+  .page-hero{background:linear-gradient(rgba(6,40,20,.78),rgba(0,0,0,.85)),url('bethooo.jpeg');background-size:cover;background-position:center}
   .img-fallback{background:linear-gradient(135deg,#e7f3ea,#f6efd5)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-weight:800;border-radius:.6rem;padding:.8rem 1.4rem;font-size:.85rem;cursor:pointer;transition:.2s}
   .btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-d)}
@@ -59,7 +59,7 @@ const SITE = {
   phone: "+250 788 000 000",
   whatsapp: "250788000000",
   email: "info@bethanyinvestment.rw",
-  addressLine: "Kibuye, karongi District, Western, Rwanda",
+  addressLine: "Kiyovu, Nyarugenge District, Kigali, Rwanda",
   hours: "Reception open 24/7 · Restaurant 06:30 – 22:30",
   social: { facebook: "#", instagram: "#", twitter: "#" }
 };
@@ -80,10 +80,10 @@ try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); } catch
    CONTENT
    ============================================================ */
 const ROOMS = [
-  { id:"r1", name:"Standard Double", price:45, img:"room.jpg", guests:2, desc:"Comfortable, quiet and clean — ideal for short stays and business travellers.", features:["Double bed","Private bathroom","Free Wi-Fi","Daily housekeeping"] },
-  { id:"r2", name:"Executive King", price:70, img:"hous.jpg", guests:2, desc:"A spacious king room with a work desk and extra comfort for longer stays.", features:["King bed","Work desk","Free Wi-Fi","Breakfast available"] },
-  { id:"r3", name:"Deluxe Suite", price:95, img:"im.jpg", guests:3, desc:"A separate sitting area and premium bedding for families and guests who want more space.", features:["Sitting area","Premium bedding","Free Wi-Fi","Room service"] },
-  { id:"r4", name:"Presidential Suite", price:150, img:"beth.jpeg", guests:4, desc:"Our finest accommodation — generous space, privacy and personal attention.", features:["Master bedroom","Lounge & dining","Free Wi-Fi","Priority service"] }
+  { id:"r1", name:"Standard Double", price:45, img:"bed2.jpeg", guests:2, desc:"Comfortable, quiet and clean — ideal for short stays and business travellers.", features:["Double bed","Private bathroom","Free Wi-Fi","Daily housekeeping"] },
+  { id:"r2", name:"Executive King", price:70, img:"chamber.jpeg", guests:2, desc:"A spacious king room with a work desk and extra comfort for longer stays.", features:["King bed","Work desk","Free Wi-Fi","Breakfast available"] },
+  { id:"r3", name:"Deluxe Suite", price:95, img:"view.jpeg", guests:3, desc:"A separate sitting area and premium bedding for families and guests who want more space.", features:["Sitting area","Premium bedding","Free Wi-Fi","Room service"] },
+  { id:"r4", name:"Presidential Suite", price:150, img:"dom.jpeg", guests:4, desc:"Our finest accommodation — generous space, privacy and personal attention.", features:["Master bedroom","Lounge & dining","Free Wi-Fi","Priority service"] }
 ];
 
 const CATS = [
@@ -112,11 +112,11 @@ const MENU_ITEMS = [
 ];
 
 const BRANCHES = [
-  { name:"Bethany Branch", district:"Karongi District", province:"Western Province", note:"Our lake-region branch." },
-  { name:"Kiyovu Branch", district:"Nyarugenge District", province:"Kigali City", note:"Head office location in the heart of Kigali." },
-  { name:"Isano Branch", district:"Kicukiro District", province:"Kigali City", note:"Serving Kicukiro and the eastern side of Kigali." },
-  { name:"Gisenyi Branch", district:"Rubavu District", province:"Western Province", note:"On the shores of Lake Kivu." },
-  { name:"Amizero Branch", district:"Nyagatare District", province:"Eastern Province", note:"Our Eastern Province branch." }
+  { name:"Bethany Branch", district:"Karongi District", province:"Western Province", note:"Our lake-region branch.", img:"kar.jpeg" },
+  { name:"Kiyovu Branch", district:"Nyarugenge District", province:"Kigali City", note:"Head office location in the heart of Kigali.", img:"rec.jpeg" },
+  { name:"Isano Branch", district:"Kicukiro District", province:"Kigali City", note:"Serving Kicukiro and the eastern side of Kigali.", img:"hom2.jpeg" },
+  { name:"Gisenyi Branch", district:"Rubavu District", province:"Western Province", note:"On the shores of Lake Kivu.", img:"bethooo.jpeg" },
+  { name:"Amizero Branch", district:"Nyagatare District", province:"Eastern Province", note:"Our Eastern Province branch.", img:"dinn.jpeg" }
 ];
 
 const GOVERNANCE = [
@@ -151,9 +151,9 @@ const VALUES = [
 ];
 
 const BLOGS = [
-  { tag:"Menu", title:"New menu: Rwandan flavours meet classic favourites", date:"Dec 2026", text:"Our kitchen team has refreshed the menu with local breakfast plates, grilled tilapia and brochettes next to the guest favourites you already love.", img:"food.jpg" },
-  { tag:"Stay", title:"Five reasons to book directly with Bethany", date:"Nov 2026", text:"Book online, choose your room type and let reception prepare your arrival. Direct bookings go straight to the branch team.", img:"room.jpg" },
-  { tag:"Company", title:"Serving guests across five branches in Rwanda", date:"Oct 2026", text:"From Kigali to Karongi, Rubavu and Nyagatare, our branches share one standard of quality and service.", img:"swim.jpg" }
+  { tag:"Menu", title:"New menu: Rwandan flavours meet classic favourites", date:"Dec 2026", text:"Our kitchen team has refreshed the menu with local breakfast plates, grilled tilapia and brochettes next to the guest favourites you already love.", img:"hall.jpeg" },
+  { tag:"Stay", title:"Five reasons to book directly with Bethany", date:"Nov 2026", text:"Book online, choose your room type and let reception prepare your arrival. Direct bookings go straight to the branch team.", img:"bed2.jpeg" },
+  { tag:"Company", title:"Serving guests across five branches in Rwanda", date:"Oct 2026", text:"From Kigali to Karongi, Rubavu and Nyagatare, our branches share one standard of quality and service.", img:"boat.jpeg" }
 ];
 
 const FACILITIES = [
@@ -165,15 +165,32 @@ const FACILITIES = [
   { icon:"🛎️", t:"24/7 Reception", d:"Friendly help for check-in, requests and reservations." }
 ];
 
+const GALLERY = [
+  { img:"bethooo.jpeg",       cap:"Hotel by the lake",          cat:"Exterior" },
+  { img:"hom2.jpeg",          cap:"Guesthouse building",        cat:"Exterior" },
+  { img:"dinn.jpeg",          cap:"Guesthouse and gardens",     cat:"Exterior" },
+  { img:"kar.jpeg",           cap:"Karongi hillside setting",   cat:"Exterior" },
+  { img:"rec.jpeg",           cap:"Reception & offices",        cat:"Reception" },
+  { img:"bed2.jpeg",          cap:"Standard Double room",       cat:"Rooms" },
+  { img:"chamber.jpeg",       cap:"Executive King chamber",     cat:"Rooms" },
+  { img:"view.jpeg",          cap:"Veranda walkway to rooms",   cat:"Rooms" },
+  { img:"dom.jpeg",           cap:"Private cottages",           cat:"Rooms" },
+  { img:"hall.jpeg",          cap:"Dining hall",                cat:"Restaurant" },
+  { img:"bethanycofee.jpeg",  cap:"Bethany coffee house",       cat:"Restaurant" },
+  { img:"galden.jpeg",        cap:"Garden",                     cat:"Grounds" },
+  { img:"starr.jpeg",         cap:"Lawns and cottages",         cat:"Grounds" },
+  { img:"boat.jpeg",          cap:"Lake boat",                  cat:"Leisure" }
+];
+
 /* ============================================================
    LANGUAGE (EN / KIN) — Kinyarwanda strings should be reviewed by a native speaker
    ============================================================ */
 const I18N = {
-  en: { home:"Home", about:"About Company", rooms:"Rooms", menu:"Menu", branches:"Branches", team:"Team", blogs:"Blogs", contact:"Contact Us", login:"Login", track:"Track Order",
+  en: { home:"Home", about:"About Company", rooms:"Rooms", menu:"Menu", branches:"Branches", team:"Team", blogs:"Blogs", gallery:"Gallery", contact:"Contact Us", login:"Login", track:"Track Order",
         badge:"HOTEL · GUESTHOUSES · RESTAURANT", h1a:"Welcome to Bethany,", h1b:"Rest. Dine. Belong.",
         sub:"A hotel and four guesthouses across Rwanda, founded in 2011 by the General Synod of the Presbyterian Church in Rwanda — committed to quality service and added value for every guest.",
         book:"Book a Room", order:"Order from Menu" },
-  kin:{ home:"Ahabanza", about:"Abo Turi Bo", rooms:"Ibyumba", menu:"Ibiryo", branches:"Amashami", team:"Itsinda", blogs:"Amakuru", contact:"Twandikire", login:"Injira", track:"Kurikirana Itegeko",
+  kin:{ home:"Ahabanza", about:"Abo Turi Bo", rooms:"Ibyumba", menu:"Ibiryo", branches:"Amashami", team:"Itsinda", blogs:"Amakuru", gallery:"Amafoto", contact:"Twandikire", login:"Injira", track:"Kurikirana Itegeko",
         badge:"HOTELI · AMACumbi · RESTORA", h1a:"Ikaze muri Bethany,", h1b:"Ruhuka. Fungura. Wishime.",
         sub:"Hoteli n'amacumbi ane mu Rwanda hose, yashinzwe mu 2011 na Sinodi Nkuru y'Itorero Presbyterienne mu Rwanda — twiyemeje serivisi nziza n'agaciro ku buri mukiriya.",
         book:"Fata Icyumba", order:"Tumiza ku Rutonde" }
@@ -197,7 +214,7 @@ class BethanySite {
     this.lang = localStorage.getItem('bethany_lang') || 'en';
     this.route = 'home';
     this.cart = [];
-    this.menuFilter = 'all';
+    this.menuFilter = 'all'; this.galFilter = 'All'; this.lightbox = '';
     this.mobileNav = false;
     this.generatedOrderId = '';
     this.trackId = ''; this.trackResult = null; this.trackUnsub = null;
@@ -227,7 +244,7 @@ class BethanySite {
 
   syncRoute(scrollTop){
     let r = (location.hash || '#/home').replace('#/','') || 'home';
-    const valid = ['home','about','rooms','menu','branches','team','blogs','contact','checkout','success','track','staff-login','staff'];
+    const valid = ['home','about','rooms','menu','branches','team','blogs','gallery','contact','checkout','success','track','staff-login','staff'];
     if (!valid.includes(r)) r = 'home';
     if (r === 'staff' && !this.staffRole) r = 'staff-login';
     this.route = r; this.mobileNav = false;
@@ -339,7 +356,7 @@ class BethanySite {
     if (r==='staff') { root.innerHTML = this.vStaff(); }
     else if (r==='staff-login') { root.innerHTML = this.vStaffLogin(); }
     else {
-      const map = { home:'vHome', about:'vAbout', rooms:'vRooms', menu:'vMenu', branches:'vBranches', team:'vTeam', blogs:'vBlogs', contact:'vContact', checkout:'vCheckout', success:'vSuccess', track:'vTrack' };
+      const map = { home:'vHome', about:'vAbout', rooms:'vRooms', menu:'vMenu', branches:'vBranches', team:'vTeam', blogs:'vBlogs', gallery:'vGallery', contact:'vContact', checkout:'vCheckout', success:'vSuccess', track:'vTrack' };
       body = this[map[r]]();
       root.innerHTML = this.header() + `<main class="fade">${body}</main>` + this.footer() + this.floatingButtons();
     }
@@ -348,7 +365,7 @@ class BethanySite {
 
   /* ---------- header / footer ---------- */
   header(){
-    const links = [['home','home'],['about','about'],['rooms','rooms'],['menu','menu'],['branches','branches'],['team','team'],['blogs','blogs'],['contact','contact']];
+    const links = [['home','home'],['about','about'],['rooms','rooms'],['menu','menu'],['branches','branches'],['team','team'],['blogs','blogs'],['gallery','gallery'],['contact','contact']];
     const act = this.route;
     return `
     <div class="bg-[var(--ink)] text-white text-xs hidden md:block">
@@ -403,7 +420,7 @@ class BethanySite {
         <div>
           <h4 class="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Explore</h4>
           <ul class="space-y-2 text-sm">
-            ${[['about','About Company'],['rooms','Rooms & Suites'],['menu','Hotel Menu'],['branches','Our Branches'],['team','Team & Structure'],['blogs','Blogs & News']].map(([i,l])=>`<li><a class="hover:text-[var(--gold)]" href="#/${i}">${l}</a></li>`).join('')}
+            ${[['about','About Company'],['rooms','Rooms & Suites'],['menu','Hotel Menu'],['branches','Our Branches'],['team','Team & Structure'],['blogs','Blogs & News'],['gallery','Photo Gallery']].map(([i,l])=>`<li><a class="hover:text-[var(--gold)]" href="#/${i}">${l}</a></li>`).join('')}
           </ul>
         </div>
         <div>
@@ -432,7 +449,9 @@ class BethanySite {
 
   floatingButtons(){
     const n = this.cartCount();
+    const lb = this.lightbox ? `<div data-act="closeImg" class="fixed inset-0 z-[100] bg-black/90 grid place-items-center p-4 cursor-zoom-out"><img src="${esc(this.lightbox)}" alt="Gallery photo" class="max-h-[90vh] max-w-full rounded-lg shadow-2xl"><span class="absolute top-4 right-5 text-white text-3xl font-black">✕</span></div>` : '';
     return `
+      ${lb}
       <a href="https://wa.me/${esc(SITE.whatsapp)}" target="_blank" rel="noopener" class="fixed left-4 bottom-4 z-40 bg-[#25D366] text-white font-extrabold text-sm rounded-full px-4 py-3 shadow-lg hover:brightness-95">💬 WhatsApp</a>
       ${n && this.route!=='checkout' ? `<a href="#/checkout" class="fixed right-4 bottom-4 z-40 bg-[var(--red)] text-white font-extrabold text-sm rounded-full px-5 py-3 shadow-lg hover:bg-[var(--red-d)]">🛒 Basket (${n}) · ${money(this.cartTotal())}</a>` : ''}`;
   }
@@ -519,7 +538,22 @@ class BethanySite {
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${ROOMS.map(r=>this.roomCard(r)).join('')}</div>
     </div></section>
 
-    <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6">
+    <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-10 items-center">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="rounded-2xl overflow-hidden h-64 img-fallback shadow-lg col-span-2">${imgTag('hall.jpeg','Bethany dining hall','w-full h-full object-cover')}</div>
+        <div class="rounded-2xl overflow-hidden h-44 img-fallback shadow">${imgTag('bethanycofee.jpeg','Bethany coffee house','w-full h-full object-cover')}</div>
+        <div class="rounded-2xl overflow-hidden h-44 img-fallback shadow">${imgTag('galden.jpeg','Bethany garden','w-full h-full object-cover')}</div>
+      </div>
+      <div>
+        <span class="eyebrow">Restaurant & dining hall</span>
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">Eat well, meet well</h2>
+        <p class="text-slate-600 mt-4 leading-relaxed">Our dining hall serves breakfast, lunch and dinner, and our coffee house is a calm place for tea, coffee and pastries. Groups and events are welcome — our kitchen and service teams follow clear quality and hygiene standards.</p>
+        <ul class="mt-5 space-y-2 text-sm text-slate-700">${['Breakfast, lunch & dinner','Coffee house and garden seating','Meetings, workshops and group meals','Order to your room or table, then track it live'].map(x=>`<li class="flex gap-2"><span class="text-[var(--green)] font-black">✓</span>${x}</li>`).join('')}</ul>
+        <div class="flex gap-3 mt-7 flex-wrap"><a href="#/menu" class="btn btn-green">View Menu</a><a href="#/gallery" class="btn btn-line">See Gallery</a></div>
+      </div>
+    </div></section>
+
+    <section class="py-20"><div class="max-w-7xl mx-auto px-6">
       ${this.sectionHead('Hotel menu','Guest favourites','Breakfast, mains, drinks and desserts — order to your room or table and track it live.')}
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${MENU_ITEMS.filter(i=>['p2','p5','p1','p10'].includes(i.id)).map(i=>this.menuCard(i)).join('')}</div>
       <div class="text-center mt-10"><a href="#/menu" class="btn btn-line">View Full Menu →</a></div>
@@ -528,6 +562,12 @@ class BethanySite {
     <section class="py-20"><div class="max-w-7xl mx-auto px-6">
       ${this.sectionHead('Our branches','Find us across Rwanda')}
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">${BRANCHES.map(b=>`<div class="card p-5 text-center"><div class="text-3xl">📍</div><h3 class="font-black mt-2 text-slate-900">${esc(b.name)}</h3><p class="text-xs text-slate-500 mt-1 font-semibold">${esc(b.district)}</p><p class="text-[11px] text-[var(--green)] font-extrabold mt-1 uppercase tracking-wide">${esc(b.province)}</p></div>`).join('')}</div>
+    </div></section>
+
+    <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6">
+      ${this.sectionHead('Gallery','A look around Bethany')}
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">${GALLERY.filter(g=>['bethooo.jpeg','rec.jpeg','chamber.jpeg','dom.jpeg','hall.jpeg','kar.jpeg','starr.jpeg','boat.jpeg'].includes(g.img)).map(g=>`<button data-act="openImg" data-arg="${esc(g.img)}" class="rounded-xl overflow-hidden h-40 img-fallback relative group">${imgTag(g.img,g.cap,'w-full h-full object-cover group-hover:scale-105 transition')}<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[11px] font-bold px-2 py-1 text-left">${esc(g.cap)}</span></button>`).join('')}</div>
+      <div class="text-center mt-8"><a href="#/gallery" class="btn btn-line">Open Full Gallery →</a></div>
     </div></section>
 
     <section class="bg-[var(--green)] text-white"><div class="max-w-7xl mx-auto px-6 py-14 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -549,7 +589,7 @@ class BethanySite {
           <div class="card p-5 border-l-4 !border-l-[var(--gold)]"><h3 class="font-black text-slate-900">Our approach</h3><p class="text-sm text-slate-600 mt-2 leading-relaxed">A documented administrative, financial and accounting procedures manual guarantees effective internal control and fast daily decisions.</p></div>
         </div>
       </div>
-      <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-200 h-80 lg:h-[26rem] img-fallback">${imgTag('bethe.jpeg','Bethany hotel','w-full h-full object-cover')}</div>
+      <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-200 h-80 lg:h-[26rem] img-fallback">${imgTag('hom2.jpeg','Bethany guesthouse','w-full h-full object-cover')}</div>
     </div></section>
 
     <section class="py-20 bg-[var(--silver)]"><div class="max-w-7xl mx-auto px-6">
@@ -668,12 +708,15 @@ class BethanySite {
     return `
     ${this.pageHero('Our branches','Five branches, one standard','Head office in Kiyovu, Kigali.')}
     <section class="py-20"><div class="max-w-7xl mx-auto px-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      ${BRANCHES.map((b,i)=>`<article class="card p-6">
+      ${BRANCHES.map((b,i)=>`<article class="card overflow-hidden">
+        <div class="h-48 img-fallback">${imgTag(b.img,b.name,'w-full h-full object-cover')}</div>
+        <div class="p-6">
         <div class="flex items-center justify-between"><div class="w-12 h-12 rounded-xl bg-emerald-50 grid place-items-center text-2xl">🏨</div>${b.name==='Kiyovu Branch'?'<span class="text-[10px] font-extrabold bg-[var(--gold)]/20 text-amber-800 border border-[var(--gold)] px-2 py-1 rounded-full uppercase">Head office</span>':''}</div>
         <h3 class="font-black text-xl text-slate-900 mt-4">${esc(b.name)}</h3>
         <p class="text-sm text-slate-600 mt-1 font-semibold">${esc(b.district)} · ${esc(b.province)}</p>
         <p class="text-sm text-slate-500 mt-3 leading-relaxed">${esc(b.note)}</p>
         <div class="flex gap-2 mt-5"><a href="#/rooms" data-act="pickBranch" data-arg="${esc(b.name)}" class="btn btn-green !py-2.5 !text-xs">Book here</a><a href="https://www.google.com/maps/search/${encodeURIComponent('Bethany ' + b.district + ' Rwanda')}" target="_blank" rel="noopener" class="btn btn-line !py-2.5 !text-xs">View map</a></div>
+        </div>
       </article>`).join('')}
     </div></section>`;
   }
@@ -698,6 +741,17 @@ class BethanySite {
         <div class="p-6 flex flex-col grow"><div class="flex justify-between text-xs"><span class="font-extrabold uppercase text-[var(--green)] tracking-wider">${b.tag}</span><span class="text-slate-400 font-semibold">${b.date}</span></div>
         <h3 class="font-black text-lg text-slate-900 mt-3 leading-snug">${b.title}</h3><p class="text-sm text-slate-500 mt-3 leading-relaxed grow">${b.text}</p>
         <a href="#/contact" class="text-sm font-extrabold text-[var(--green)] mt-5 hover:underline">Ask us more →</a></div></article>`).join('')}
+    </div></section>`;
+  }
+
+  vGallery(){
+    const cats = ['All', ...new Set(GALLERY.map(g=>g.cat))];
+    const list = this.galFilter==='All' ? GALLERY : GALLERY.filter(g=>g.cat===this.galFilter);
+    return `
+    ${this.pageHero('Gallery','Rooms, dining hall, grounds and more','Tap any photo to enlarge it.')}
+    <section class="py-16"><div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-wrap gap-2 justify-center mb-10">${cats.map(c=>`<button data-act="galFilter" data-arg="${esc(c)}" class="chip ${this.galFilter===c?'on':''}">${esc(c)}</button>`).join('')}</div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${list.map(g=>`<button data-act="openImg" data-arg="${esc(g.img)}" class="card overflow-hidden text-left group"><div class="h-64 img-fallback overflow-hidden">${imgTag(g.img,g.cap,'w-full h-full object-cover group-hover:scale-105 transition duration-300')}</div><div class="p-4 flex justify-between items-center"><span class="font-bold text-slate-800 text-sm">${esc(g.cap)}</span><span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--green)]">${esc(g.cat)}</span></div></button>`).join('')}</div>
     </div></section>`;
   }
 
@@ -870,6 +924,9 @@ class BethanySite {
         case 'toggleNav': this.mobileNav = !this.mobileNav; this.render(true); break;
         case 'addCart': this.addToCart(arg); break;
         case 'qty': { const [id,d] = arg.split('|'); this.adjustQty(id, Number(d)); break; }
+        case 'galFilter': this.galFilter = arg; this.render(true); break;
+        case 'openImg': this.lightbox = arg; this.render(true); break;
+        case 'closeImg': this.lightbox = ''; this.render(true); break;
         case 'filter': this.menuFilter = arg; this.render(true); break;
         case 'pickRoom': setTimeout(()=>{ const s=document.getElementById('book-room-type'); if(s) s.value=arg; document.getElementById('book')?.scrollIntoView({behavior:'smooth'}); }, 80); break;
         case 'pickBranch': setTimeout(()=>{ const s=document.querySelector('form[data-form=reservation] select[name=branch]'); if(s) s.value=arg; document.getElementById('book')?.scrollIntoView({behavior:'smooth'}); }, 80); break;
